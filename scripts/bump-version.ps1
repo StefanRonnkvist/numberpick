@@ -35,9 +35,10 @@ for ($i = 0; $i -lt $lines.Count; $i++) {
         $versionUpdated = $true
     }
     elseif ($line -match '^  msix_version:\s*([0-9]+)\.([0-9]+)\.([0-9]+)\.([0-9]+)\s*$') {
-        $newMsixVersion = "$major.$minor.$newPatch.$build"
+        # Microsoft Store requires the revision (4th) number to be 0.
+        $newMsixVersion = "$major.$minor.$newPatch.0"
         if (-not $versionUpdated) {
-            $newMsixVersion = "$major.$minor.$($patch + $PatchIncrement).$build"
+            $newMsixVersion = "$major.$minor.$($patch + $PatchIncrement).0"
         }
         $lines[$i] = "  msix_version: $newMsixVersion"
         $msixUpdated = $true
@@ -49,7 +50,8 @@ if (-not $versionUpdated) {
 }
 
 if (-not $msixUpdated) {
-    $newMsixVersion = "$major.$minor.$newPatch.$build"
+    # Microsoft Store requires the revision (4th) number to be 0.
+    $newMsixVersion = "$major.$minor.$newPatch.0"
     $lines += "msix_config:"
     $lines += "  msix_version: $newMsixVersion"
 }
@@ -86,7 +88,7 @@ if (Test-Path $androidPropsPath) {
 
 $androidVersionName = "$major.$minor.$newPatch"
 $androidVersionCode = $build
-$msixVersion = "$major.$minor.$newPatch.$build"
+$msixVersion = "$major.$minor.$newPatch.0"
 
 Write-Host "Flutter version: $androidVersionName+$androidVersionCode"
 Write-Host "Android versionName: $androidVersionName"

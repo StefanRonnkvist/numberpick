@@ -1,7 +1,7 @@
 name: numberpick
-description: "A new Flutter project."
+description: "Number Pick – math practice game by StefanRonnkvist.com"
 publish_to: 'none'
-version: 0.1.51+52
+version: 0.1.54+55
 
 environment:
   sdk: ^3.12.1
@@ -21,7 +21,12 @@ dev_dependencies:
   msix: ^3.16.13
 
 msix_config:
-  msix_version: 0.1.51.52
+  msix_version: 0.1.54.0
+  identity_name: 55452StefanGustafRonnkvis.NumberPicker
+  publisher: CN=D86EECB8-9833-4146-BF0B-94BAB034D0E9
+  publisher_display_name: Stefan Ronnkvist
+  display_name: Number Pick
+  app_description: Math practice game by StefanRonnkvist.com
 
 flutter:
   uses-material-design: true

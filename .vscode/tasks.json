@@ -159,7 +159,7 @@
     {
       "label": "Build Release MSIX",
       "type": "shell",
-      "command": "dart run msix:create --build-windows=false",
+      "command": "dart run msix:create --build-windows=false --store",
       "dependsOn": [
         "Build Release Windows"
       ],
