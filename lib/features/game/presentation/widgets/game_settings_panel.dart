@@ -105,7 +105,7 @@ class GameSettingsPanel extends StatelessWidget {
             ),
           ),
           Slider(
-            value: squareCount.toDouble(),
+            value: squareCount.clamp(minSquareCount, maxSquareCount).toDouble(),
             min: minSquareCount.toDouble(),
             max: maxSquareCount.toDouble(),
             divisions: maxSquareCount > minSquareCount
@@ -128,7 +128,11 @@ class GameSettingsPanel extends StatelessWidget {
             ),
           ),
           Slider(
-            value: equationCount.toDouble(),
+            // The saved equation count can exceed the measured slider maximum
+            // until the board reports its height, so keep the thumb in range.
+            value: equationCount
+                .clamp(equationSliderMin, equationSliderMax)
+                .toDouble(),
             min: equationSliderMin.toDouble(),
             max: equationSliderMax.toDouble(),
             divisions: equationSliderMax > equationSliderMin
