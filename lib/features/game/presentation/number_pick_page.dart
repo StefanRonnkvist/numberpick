@@ -10,7 +10,7 @@ import 'package:numberpick/features/game/domain/operation.dart';
 import 'package:numberpick/features/game/presentation/widgets/game_settings_panel.dart';
 import 'package:numberpick/features/game/presentation/widgets/number_tiles_board.dart';
 import 'package:numberpick/features/game/presentation/widgets/score_board.dart';
-import 'package:numberpick/privacy/privacy_policy_view.dart';
+import 'package:numberpick/privacy/privacy_kit.dart';
 
 enum _EquationFeedback { correct, incorrect }
 
@@ -1527,13 +1527,7 @@ class _NumberPickPageState extends State<NumberPickPage>
   }
 
   Widget _buildPrivacyContent() {
-    return Padding(
-      padding: const EdgeInsets.all(20),
-      child: _panel(
-        padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
-        child: const PrivacyPolicyView(),
-      ),
-    );
+    return const PrivacyTab();
   }
 
   Widget _buildGameContent() {

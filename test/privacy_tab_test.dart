@@ -1,6 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:numberpick/features/game/presentation/number_pick_page.dart';
+import 'package:numberpick/privacy/privacy_kit.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _PageHost extends StatefulWidget {
@@ -36,6 +40,25 @@ Future<void> _pumpPage(WidgetTester tester, Size size) async {
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
+    PackageInfo.setMockInitialValues(
+      appName: 'Number Pick',
+      packageName: 'com.stefanronnkvist.paid.numberpick',
+      version: '0.1.60',
+      buildNumber: '61',
+      buildSignature: '',
+    );
+    resetPrivacyVariablesForTesting();
+    PrivacyKit.client = MockClient((request) async {
+      return http.Response(
+        'developer,app_name,package_name,version_number,build_date\n'
+        'Stefan Ronnkvist,Number Pick,com.stefanronnkvist.paid.numberpick,0.1.60+61,12/06/2026\n',
+        200,
+      );
+    });
+  });
+
+  tearDown(() {
+    resetPrivacyVariablesForTesting();
   });
 
   for (final (String layout, Size size) in <(String, Size)>[
@@ -51,12 +74,14 @@ void main() {
       await tester.tap(find.text('Privacy'));
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
+      await tester.pump();
 
+      expect(find.byType(PrivacyTab), findsOneWidget);
       expect(
-        find.text('Privacy Policy and Warranty for StefanRonnkvist.com'),
+        find.text('Privacy Policy and Warranty'),
         findsOneWidget,
       );
-      expect(find.text('Effective Date: 12/02/2026'), findsOneWidget);
+      expect(find.textContaining('Effective Date:'), findsAtLeast(1));
 
       // Every section heading from privacy.stefanronnkvist.com is present.
       for (final String heading in <String>[
@@ -72,10 +97,10 @@ void main() {
         expect(find.text(heading), findsOneWidget, reason: heading);
       }
 
-      // This app's own package is listed in the covered projects.
+      // This app's own package is listed in the covered metadata.
       expect(
-        find.text('Package: com.stefanronnkvist.numberpick'),
-        findsOneWidget,
+        find.textContaining('Package Name: com.stefanronnkvist.paid.numberpick'),
+        findsAtLeast(1),
       );
     });
   }
@@ -94,5 +119,40 @@ void main() {
 
     expect(find.text('Warranty Disclaimer'), findsOneWidget);
     expect(find.text('Policy Changes'), findsOneWidget);
+  });
+
+  testWidgets('PrivacyTab renders privacy policy and warranty heading standalone', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: Scaffold(body: PrivacyTab())),
+    );
+    expect(find.text('Privacy Policy and Warranty'), findsOneWidget);
+  });
+
+  testWidgets('PrivacyTab uses theme colors and avoids washed out text in dark mode', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData.dark(),
+        home: const Scaffold(body: PrivacyTab()),
+      ),
+    );
+    final titleText = tester.widget<Text>(
+      find.text('Privacy Policy and Warranty'),
+    );
+    expect(titleText.style?.color, isNotNull);
+    expect(titleText.style!.color!.computeLuminance(), greaterThan(0.5));
+  });
+
+  test('PrivacyKit default identity values match Number Pick configuration', () {
+    expect(defaultAppDeveloper, equals('Stefan Ronnkvist'));
+    expect(defaultAppDisplayName, equals('Number Pick'));
+    expect(defaultAppPackageName, equals('com.stefanronnkvist.paid.numberpick'));
+    expect(defaultVersionNumber, equals('0.1.60+61'));
+    expect(isFullPackageName('com.stefanronnkvist.paid.numberpick'), isTrue);
+    expect(isFullPackageName('numberpick'), isFalse);
+    expect(isFullPackageName('com.example.numberpick'), isFalse);
   });
 }
