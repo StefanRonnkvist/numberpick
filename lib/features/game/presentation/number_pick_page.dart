@@ -5,102 +5,23 @@ import 'package:material_ui/material_ui.dart';
 import 'package:numberpick/contact/contact_page.dart';
 import 'package:numberpick/contact/submissions_csv_page.dart';
 import 'package:numberpick/features/game/data/score_storage.dart';
+import 'package:numberpick/features/game/domain/math_engine.dart';
 import 'package:numberpick/features/game/domain/models.dart';
 import 'package:numberpick/features/game/domain/operation.dart';
+import 'package:numberpick/features/game/presentation/widgets/cannon_confetti.dart';
 import 'package:numberpick/features/game/presentation/widgets/game_settings_panel.dart';
+import 'package:numberpick/features/game/presentation/widgets/help_tab.dart';
 import 'package:numberpick/features/game/presentation/widgets/number_tiles_board.dart';
 import 'package:numberpick/features/game/presentation/widgets/score_board.dart';
+import 'package:numberpick/features/game/presentation/widgets/shrinking_tab.dart';
+import 'package:numberpick/features/game/presentation/widgets/speech_bubble.dart';
 import 'package:numberpick/privacy/privacy_kit.dart';
 
+export 'package:numberpick/features/game/domain/math_engine.dart';
+export 'package:numberpick/features/game/presentation/widgets/help_tab.dart';
+export 'package:numberpick/features/game/presentation/widgets/shrinking_tab.dart';
+
 enum _EquationFeedback { correct, incorrect }
-
-/// Selects either one-operation equations or grouped multi-operation equations.
-enum GameMode { standard, complex }
-
-
-
-class _SpeechBubbleTailPainter extends CustomPainter {
-  _SpeechBubbleTailPainter({required this.color});
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final Paint paint = Paint()..color = color;
-    final Path path = Path()
-      ..moveTo(size.width / 2, size.height)
-      ..lineTo(0, 0)
-      ..lineTo(size.width, 0)
-      ..close();
-    canvas.drawPath(path, paint);
-  }
-
-  @override
-  bool shouldRepaint(covariant _SpeechBubbleTailPainter oldDelegate) {
-    return oldDelegate.color != color;
-  }
-}
-
-/// Builds shuffled, unique tile values that include each required answer.
-///
-/// When the requested range is too small, its upper bound is expanded enough
-/// to fill [tileCount]. Callers must provide no more unique required answers
-/// than the requested tile count.
-List<int> buildUniqueTileValues({
-  required int tileCount,
-  required int minValue,
-  required int maxValue,
-  required List<int> requiredValues,
-  required Random random,
-}) {
-  final Set<int> usedValues = <int>{};
-  final List<int> values = <int>[];
-
-  for (final int requiredValue in requiredValues) {
-    if (!usedValues.contains(requiredValue)) {
-      usedValues.add(requiredValue);
-      values.add(requiredValue);
-    }
-  }
-
-  final int neededValues = max(0, tileCount - values.length);
-  final int expandedMaxValue = maxValue + max(0, neededValues);
-  final List<int> candidates = List<int>.generate(
-    expandedMaxValue - minValue + 1,
-    (index) => minValue + index,
-  )..shuffle(random);
-
-  for (final int candidate in candidates) {
-    if (values.length >= tileCount) {
-      break;
-    }
-
-    if (usedValues.contains(candidate)) {
-      continue;
-    }
-
-    usedValues.add(candidate);
-    values.add(candidate);
-  }
-
-  if (values.length < tileCount) {
-    for (int candidate = minValue; candidate <= expandedMaxValue; candidate++) {
-      if (values.length >= tileCount) {
-        break;
-      }
-
-      if (usedValues.contains(candidate)) {
-        continue;
-      }
-
-      usedValues.add(candidate);
-      values.add(candidate);
-    }
-  }
-
-  values.shuffle(random);
-  return values;
-}
 
 /// Coordinates problem generation, draggable answers, scoring, and settings.
 class NumberPickPage extends StatefulWidget {
@@ -115,189 +36,6 @@ class NumberPickPage extends StatefulWidget {
 
   @override
   State<NumberPickPage> createState() => _NumberPickPageState();
-}
-
-String _operatorSymbol(Operation operation) {
-  switch (operation) {
-    case Operation.addition:
-      return '+';
-    case Operation.subtraction:
-      return '-';
-    case Operation.multiplication:
-      return '*';
-    case Operation.division:
-      return '/';
-    case Operation.complex:
-      return '∘';
-  }
-}
-
-/// Divides only when the divisor is non-zero and the result is an integer.
-int? resolveWholeNumberDivision(int dividend, int divisor) {
-  if (divisor == 0) {
-    return null;
-  }
-  if (dividend % divisor != 0) {
-    return null;
-  }
-  return dividend ~/ divisor;
-}
-
-/// Formats `(left op middle) outer (middle op right)` for complex problems.
-String buildComplexMathExpression({
-  required int leftValue,
-  required int middleValue,
-  required int rightValue,
-  required Operation leftOperation,
-  required Operation rightOperation,
-  required Operation outerOperation,
-}) {
-  final String leftExpr = _formatComplexOperand(
-    leftOperation,
-    leftValue,
-    middleValue,
-  );
-  final String rightExpr = _formatComplexOperand(
-    rightOperation,
-    middleValue,
-    rightValue,
-  );
-  return '$leftExpr${_operatorSymbol(outerOperation)}$rightExpr';
-}
-
-/// Evaluates a standard operation, returning `null` for invalid division.
-///
-/// [Operation.complex] is assembled from multiple calls and is therefore not
-/// directly evaluable by this helper.
-int? evaluateOperation(Operation operation, int left, int right) {
-  switch (operation) {
-    case Operation.addition:
-      return left + right;
-    case Operation.subtraction:
-      return left - right;
-    case Operation.multiplication:
-      return left * right;
-    case Operation.division:
-      return resolveWholeNumberDivision(left, right);
-    case Operation.complex:
-      return null;
-  }
-}
-
-String _formatComplexOperand(
-  Operation operation,
-  int leftValue,
-  int rightValue,
-) {
-  final String leftExpr = '$leftValue';
-  final String rightExpr = '$rightValue';
-  switch (operation) {
-    case Operation.addition:
-      return '($leftExpr+$rightExpr)';
-    case Operation.subtraction:
-      return '($leftExpr-$rightExpr)';
-    case Operation.multiplication:
-      return '($leftExpr*$rightExpr)';
-    case Operation.division:
-      return '($leftExpr/$rightExpr)';
-    case Operation.complex:
-      return '($leftExpr?$rightExpr)';
-  }
-}
-
-class _ConfettiParticle {
-  const _ConfettiParticle({
-    required this.horizontalVelocity,
-    required this.initialVerticalVelocity,
-    required this.gravity,
-    required this.size,
-    required this.rotation,
-    required this.spin,
-    required this.color,
-  });
-
-  final double horizontalVelocity;
-  final double initialVerticalVelocity;
-  final double gravity;
-  final double size;
-  final double rotation;
-  final double spin;
-  final Color color;
-}
-
-class _CannonConfettiPainter extends CustomPainter {
-  const _CannonConfettiPainter({
-    required this.progress,
-    required this.particles,
-  });
-
-  final double progress;
-  final List<_ConfettiParticle> particles;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    const double flightDuration = 2.5;
-    final double elapsed = progress * flightDuration;
-    final Offset cannonMouth = Offset(size.width / 2, size.height * 0.86);
-    final double opacity = (1 - (progress * 0.35)).clamp(0.0, 1.0);
-
-    for (final _ConfettiParticle particle in particles) {
-      final double x = cannonMouth.dx + particle.horizontalVelocity * elapsed;
-      final double y =
-          cannonMouth.dy +
-          particle.initialVerticalVelocity * elapsed +
-          0.5 * particle.gravity * elapsed * elapsed;
-      final Paint paint = Paint()
-        ..color = particle.color.withAlpha((255 * opacity).round());
-      canvas.save();
-      canvas.translate(x, y);
-      canvas.rotate(particle.rotation + particle.spin * elapsed);
-      canvas.drawRect(
-        Rect.fromCenter(
-          center: Offset.zero,
-          width: particle.size,
-          height: particle.size * 0.58,
-        ),
-        paint,
-      );
-      canvas.restore();
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _CannonConfettiPainter oldDelegate) {
-    return oldDelegate.progress != progress ||
-        oldDelegate.particles != particles;
-  }
-}
-
-/// A [Tab] label that shrinks to fit narrow tab widths instead of clipping.
-class _ShrinkingTabContent extends StatelessWidget {
-  const _ShrinkingTabContent({required this.text, required this.icon});
-
-  final String text;
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) {
-    // Matches the icon-and-text tab height the framework uses.
-    return SizedBox(
-      height: 72,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(icon, size: 24),
-          const SizedBox(height: 2),
-          Flexible(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(text, maxLines: 1, softWrap: false),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 class _NumberPickPageState extends State<NumberPickPage>
@@ -618,178 +356,14 @@ class _NumberPickPageState extends State<NumberPickPage>
 
   /// Generates a problem from the current mode, range, and enabled operations.
   MathProblem _buildMathProblem() {
-    if (_gameMode == GameMode.complex) {
-      return _buildComplexMathProblem();
-    }
-
-    final int minValue = _operandMin;
-    final int maxValue = _operandMax;
-    final List<Operation> operations = _enabledOperations;
-    if (operations.isEmpty) {
-      return _buildMathProblem();
-    }
-
-    final Operation selected = operations[_random.nextInt(operations.length)];
-
-    switch (selected) {
-      case Operation.addition:
-        final int a = _randomIntInRange(minValue, maxValue);
-        final int b = _randomIntInRange(minValue, maxValue);
-        return MathProblem(
-          id: _nextProblemId++,
-          operation: Operation.addition,
-          expression: '$a+$b',
-          result: a + b,
-        );
-      case Operation.subtraction:
-        final int a = _randomIntInRange(minValue, maxValue);
-        final int b = _randomIntInRange(minValue, maxValue);
-        final int left = max(a, b);
-        final int right = min(a, b);
-        return MathProblem(
-          id: _nextProblemId++,
-          operation: Operation.subtraction,
-          expression: '$left-$right',
-          result: left - right,
-        );
-      case Operation.multiplication:
-        final int a = _randomIntInRange(minValue, maxValue);
-        final int b = _randomIntInRange(minValue, maxValue);
-        return MathProblem(
-          id: _nextProblemId++,
-          operation: Operation.multiplication,
-          expression: '$a*$b',
-          result: a * b,
-        );
-      case Operation.division:
-        final int divisorMin = max(1, minValue);
-        final int maxDivisor = max(divisorMin, maxValue);
-        final List<int> divisors = <int>[];
-        for (int candidate = divisorMin; candidate <= maxDivisor; candidate++) {
-          if (candidate == 0) {
-            continue;
-          }
-          divisors.add(candidate);
-        }
-
-        if (divisors.isEmpty) {
-          return MathProblem(
-            id: _nextProblemId++,
-            operation: Operation.addition,
-            expression: '$minValue+$maxValue',
-            result: minValue + maxValue,
-          );
-        }
-
-        final int divisor = divisors[_random.nextInt(divisors.length)];
-        final int quotientMin = max(1, minValue);
-        final int quotientMax = maxValue;
-        final List<int> validQuotients = <int>[];
-        for (int quotient = quotientMin; quotient <= quotientMax; quotient++) {
-          final int? result = resolveWholeNumberDivision(
-            quotient * divisor,
-            divisor,
-          );
-          if (result != null && result == quotient) {
-            validQuotients.add(quotient);
-          }
-        }
-
-        if (validQuotients.isEmpty) {
-          return MathProblem(
-            id: _nextProblemId++,
-            operation: Operation.addition,
-            expression: '$minValue+$maxValue',
-            result: minValue + maxValue,
-          );
-        }
-
-        final int quotient =
-            validQuotients[_random.nextInt(validQuotients.length)];
-        final int dividend = divisor * quotient;
-        return MathProblem(
-          id: _nextProblemId++,
-          operation: Operation.division,
-          expression: '$dividend/$divisor',
-          result: quotient,
-        );
-      case Operation.complex:
-        return _buildComplexMathProblem();
-    }
-  }
-
-  /// Tries bounded random combinations until every intermediate result is valid.
-  MathProblem _buildComplexMathProblem() {
-    final int minValue = _operandMin;
-    final int maxValue = _operandMax;
-    final List<Operation> operations = _enabledOperations;
-    if (operations.isEmpty) {
-      return _buildMathProblem();
-    }
-
-    for (int attempt = 0; attempt < 50; attempt++) {
-      final Operation firstOp = operations[_random.nextInt(operations.length)];
-      final Operation secondOp = operations[_random.nextInt(operations.length)];
-      final Operation thirdOp = operations[_random.nextInt(operations.length)];
-
-      final int a = _randomIntInRange(minValue, maxValue);
-      final int b = _randomIntInRange(minValue, maxValue);
-      final int c = _randomIntInRange(minValue, maxValue);
-
-      final int? leftResult = _applyOperation(firstOp, a, b);
-      final int? rightResult = _applyOperation(thirdOp, b, c);
-      if (leftResult == null || rightResult == null) {
-        continue;
-      }
-
-      final int? combinedResult = _applyOperation(
-        secondOp,
-        leftResult,
-        rightResult,
-      );
-
-      if (!_isWholeNumberResult(firstOp, leftResult) ||
-          !_isWholeNumberResult(thirdOp, rightResult) ||
-          !_isWholeNumberResult(secondOp, combinedResult)) {
-        continue;
-      }
-
-      if (combinedResult == null) {
-        continue;
-      }
-
-      final String expression = buildComplexMathExpression(
-        leftValue: a,
-        middleValue: b,
-        rightValue: c,
-        leftOperation: firstOp,
-        rightOperation: thirdOp,
-        outerOperation: secondOp,
-      );
-
-      return MathProblem(
-        id: _nextProblemId++,
-        operation: Operation.complex,
-        expression: expression,
-        result: combinedResult,
-      );
-    }
-
-    return _buildMathProblem();
-  }
-
-  bool _isWholeNumberResult(Operation operation, int? result) {
-    if (result == null) {
-      return false;
-    }
-    if (operation == Operation.division) {
-      return result == result.toDouble().truncateToDouble();
-    }
-    return true;
-  }
-
-  int? _applyOperation(Operation operation, int left, int right) {
-    return evaluateOperation(operation, left, right);
+    return MathProblemGenerator.generateProblem(
+      problemId: _nextProblemId++,
+      gameMode: _gameMode,
+      operandMin: _operandMin,
+      operandMax: _operandMax,
+      enabledOperations: _enabledOperations,
+      random: _random,
+    );
   }
 
   void _dismissEquationAnswerBubble() {
@@ -871,7 +445,7 @@ class _NumberPickPageState extends State<NumberPickPage>
               ),
               CustomPaint(
                 size: const Size(14, tailHeight),
-                painter: _SpeechBubbleTailPainter(
+                painter: SpeechBubbleTailPainter(
                   color: const Color(0xFF252B38),
                 ),
               ),
@@ -901,31 +475,14 @@ class _NumberPickPageState extends State<NumberPickPage>
   /// Fires a burst from the bottom of the screen; gravity carries it back down.
   void _showCannonConfetti() {
     _dismissCannonConfetti();
-    final List<_ConfettiParticle> particles = List<_ConfettiParticle>.generate(
-      90,
-      (_) => _ConfettiParticle(
-        horizontalVelocity: _random.nextDouble() * 560 - 280,
-        initialVerticalVelocity: -(600 + _random.nextDouble() * 420),
-        gravity: 360 + _random.nextDouble() * 260,
-        size: 5 + _random.nextDouble() * 8,
-        rotation: _random.nextDouble() * pi,
-        spin: _random.nextDouble() * 12 - 6,
-        color: <Color>[
-          const Color(0xFFFF4D6D),
-          const Color(0xFFFFC857),
-          const Color(0xFF4D96FF),
-          const Color(0xFF6BCB77),
-          const Color(0xFFB084F5),
-        ][_random.nextInt(5)],
-      ),
-    );
+    final List<ConfettiParticle> particles = generateConfettiParticles(_random);
     final OverlayEntry entry = OverlayEntry(
       builder: (_) => Positioned.fill(
         child: IgnorePointer(
           child: AnimatedBuilder(
             animation: _confettiController,
             builder: (context, child) => CustomPaint(
-              painter: _CannonConfettiPainter(
+              painter: CannonConfettiPainter(
                 progress: _confettiController.value,
                 particles: particles,
               ),
@@ -1232,31 +789,31 @@ class _NumberPickPageState extends State<NumberPickPage>
           labelPadding: const EdgeInsets.symmetric(horizontal: 2),
           tabs: const [
             Tab(
-              child: _ShrinkingTabContent(
+              child: ShrinkingTabContent(
                 text: 'Game',
                 icon: Icons.sports_esports_outlined,
               ),
             ),
             Tab(
-              child: _ShrinkingTabContent(
+              child: ShrinkingTabContent(
                 text: 'Setting',
                 icon: Icons.settings_outlined,
               ),
             ),
             Tab(
-              child: _ShrinkingTabContent(
+              child: ShrinkingTabContent(
                 text: 'Help',
                 icon: Icons.help_outline,
               ),
             ),
             Tab(
-              child: _ShrinkingTabContent(
+              child: ShrinkingTabContent(
                 text: 'Information',
                 icon: Icons.info_outline,
               ),
             ),
             Tab(
-              child: _ShrinkingTabContent(
+              child: ShrinkingTabContent(
                 text: 'Privacy',
                 icon: Icons.privacy_tip_outlined,
               ),
@@ -1380,110 +937,7 @@ class _NumberPickPageState extends State<NumberPickPage>
   }
 
   Widget _buildHelpContent() {
-    return Padding(
-      padding: const EdgeInsets.all(20),
-      child: _panel(
-        padding: const EdgeInsets.all(16),
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Welcome to Number Pick',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 20,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                'Build arithmetic fluency one equation at a time. Work out the answer, then match it to a number tile. Every visible equation has its answer on the board. On a first launch with no recorded attempts, Number Pick opens this Help tab first.',
-                style: TextStyle(color: Colors.white70, height: 1.5),
-              ),
-              const SizedBox(height: 16),
-              _buildHelpSection(
-                title: 'Play the game',
-                bullets: [
-                  'Drag a number tile onto the equation it solves. The tile board can scroll if all tiles do not fit on screen.',
-                  'A correct answer flashes green, counts as correct, and replaces that equation with a new one. Its answer tile is then refreshed too.',
-                  'An incorrect answer flashes red and counts as incorrect; the equation stays so you can try again with another tile.',
-                  'Tap an equation to reveal its answer for about two seconds. Answer reveals do not affect your score.',
-                ],
-              ),
-              const SizedBox(height: 16),
-              _buildHelpSection(
-                title: 'Adjust your practice',
-                bullets: [
-                  'Open Setting to choose Addition, Subtraction, Multiplication, Division, or a mix. At least one operation remains enabled. Turning on Complex selects all four operations for its expressions.',
-                  'The number range controls the operands used to build problems. Division problems have whole-number answers.',
-                  'Choose the number of equations and answer tiles. The board needs at least three tiles per equation and scrolls when needed; available screen height can limit how many equations are shown.',
-                  'Standard mode uses one selected operation in each equation. Complex mode combines operations in parenthesized expressions; each problem has a whole-number answer.',
-                  'Choose System, Dark, or Light under Mode in Setting. Your practice settings and scores are saved on this device; the appearance choice lasts only for the current session.',
-                ],
-              ),
-              const SizedBox(height: 16),
-              _buildHelpSection(
-                title: 'Understand your scores',
-                bullets: [
-                  'Score cards show correct, incorrect, and total attempts, plus accuracy rounded to a whole percent for each operation shown.',
-                  'A grade appears at 70% accuracy: C from 70%, B from 80%, and A from 90%. Lower percentages have no letter grade.',
-                  'Complex-mode results are tracked separately from the standard operation scores.',
-                  'After at least 100 attempts, reaching 90% overall accuracy triggers a confetti celebration.',
-                  'Reset Scores clears all correct and incorrect counts after you confirm. Your practice settings are kept.',
-                ],
-              ),
-              const SizedBox(height: 16),
-              _buildHelpSection(
-                title: 'Help and support',
-                bullets: [
-                  'Information contains Contact and Submissions. Contact sends your name, return email, and question; Submissions downloads the submissions CSV and shows rows matching this app package.',
-                  'A submitted contact request also includes detected app version and build, package name, platform, screen orientation, and layout size category.',
-                  'Gameplay works offline. Sending a contact request and loading submissions need an internet connection; contact details and diagnostics are sent when you submit the form.',
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildHelpSection({
-    required String title,
-    required List<String> bullets,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          title,
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        const SizedBox(height: 6),
-        ...bullets.map(
-          (bullet) => Padding(
-            padding: const EdgeInsets.only(bottom: 6),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('• ', style: TextStyle(color: Colors.tealAccent)),
-                Expanded(
-                  child: Text(
-                    bullet,
-                    style: const TextStyle(color: Colors.white70, height: 1.4),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
+    return const HelpTab();
   }
 
   Widget _buildInformationContent() {

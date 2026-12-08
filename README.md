@@ -2,7 +2,7 @@
 
 Number Pick is an arithmetic practice game built around a drag-and-drop loop: solve an equation, find its result among the number tiles, and drag that tile onto the equation. Correct answers replace the problem, so you can keep practicing without restarting a round. Practice addition, subtraction, multiplication, division, or multi-operation expressions.
 
-Current app version: `0.1.49+50` (from `pubspec.yaml`).
+Current app version: `0.1.61+62` (from `pubspec.yaml`).
 
 ## Highlights
 - Practice one or more standard operations, or switch to Complex mode for parenthesized expressions.
@@ -19,12 +19,13 @@ Current app version: `0.1.49+50` (from `pubspec.yaml`).
 - Practice addition, subtraction, multiplication, division, or a mix of the four. Division problems use whole-number answers.
 - Turn on Complex for parenthesized expressions that combine operations. These attempts are scored separately from standard operation practice.
 
-The app has four main sections:
+The app has five main sections:
 
 - **Game** — solve and match equations while viewing scores.
 - **Setting** — choose operations, mode, operand range, equation/tile counts, theme, and score reset.
 - **Help** — learn the controls, modes, scoring, and support options.
 - **Information** — contact support or view submissions.
+- **Privacy** — view the published privacy policy, package identifiers, and local data storage assurances.
 
 Players with no recorded attempts initially see Help. The layout adapts to phone, tablet, and desktop widths; the tile board scrolls when needed.
 
@@ -46,36 +47,50 @@ The equation count is limited by available screen height, so fewer equations may
 - Complex-mode attempts have a separate score.
 - Scores and practice settings are saved locally with SharedPreferences and restored on the next launch.
 - Theme selection applies during the current app session and is not persisted.
-- After at least 100 attempts, crossing 90% overall accuracy triggers a confetti celebration.
+- After at least 100 attempts, crossing 90% overall accuracy triggers a celebratory confetti explosion.
 
 ## Help, contact, and submissions
 
-The in-app **Help** section explains controls, practice settings, scores, and support. **Information** contains two sections:
+The in-app **Help** section explains controls, practice settings, scores, sections, and support. **Information** contains two tabs:
 
 - **Contact** sends the name, return email, and question you enter to the configured support service. The request also includes detected app version and build, package name, platform, screen orientation, and layout size category.
 - **Submissions** downloads the submissions CSV and displays only rows matching this app's package name.
 
 Gameplay works offline. Contacting support and loading submissions require an internet connection. Contact details and diagnostic metadata are sent only when you submit the form.
 
-## Project layout
+## Project layout and architecture
 
-- `lib/app`: application shell, themes, and splash transition
-- `lib/features/game`: game models, persistence, generation, scoring, and UI
-- `lib/contact`: contact form and submissions viewer
-- `store_listing/google_play_short_description.txt` and `store_listing/google_play_long_description.txt`: Google Play listing copy
-- `scripts` and `tool`: release and maintenance PowerShell scripts
+The codebase is organized into modular feature layers with simplified logic:
+
+- `lib/app`: application shell (`app.dart`), theme management, and splash transition (`splash_screen.dart`).
+- `lib/features/game`:
+  - `domain/`: pure arithmetic generator and evaluation engine (`math_engine.dart`), data models (`models.dart`), and operations (`operation.dart`).
+  - `data/`: local persistence for scores and user practice preferences (`score_storage.dart`).
+  - `presentation/`: game page coordinator (`number_pick_page.dart`) and modular UI components:
+    - `widgets/game_settings_panel.dart`: practice configuration sliders, operation checkboxes, and theme controls.
+    - `widgets/score_board.dart`: responsive score cards and grade calculation.
+    - `widgets/number_tiles_board.dart`: draggable tile grid with auto-layout and responsive scrolling.
+    - `widgets/help_tab.dart`: dedicated help and guidance view.
+    - `widgets/cannon_confetti.dart`: celebratory particle burst painter for the 90% accuracy milestone.
+    - `widgets/shrinking_tab.dart`: adaptive navigation tabs designed for compact screens.
+    - `widgets/speech_bubble.dart`: answer reveal tooltip custom painter.
+- `lib/contact`: feedback form (`contact_page.dart`) and submissions CSV table viewer (`submissions_csv_page.dart`).
+- `lib/privacy`: privacy policy and startup diagnostics module (`privacy_kit.dart`, `privacy_policy_view.dart`).
+- `store_listing/`: Google Play store short and long descriptions (`store_listing/google_play_short_description.txt` and `store_listing/google_play_long_description.txt`).
+- `scripts/`: release automation, doc consistency audit (`scripts/audit-docs.ps1`), and version management (`scripts/bump-version.ps1`).
+- `test/`: unit and widget test suite covering the math engine, privacy tab, and settings panel.
 
 ## Tech stack
 
 - Flutter and Dart with Material 3
-- `shared_preferences` for local scores and settings
-- `http` for contact and submission requests
-- `package_info_plus` for application metadata
-
+- `material_ui: ^1.11.0` for styled UI components
+- `shared_preferences` for local score and preference persistence
+- `http` for support contact and submissions CSV retrieval
+- `package_info_plus` for application version and package identification
 
 ## Supported targets
 
-The configured release tasks build Android APK/AAB, web, and Windows/MSIX artifacts. Other Flutter platform folders may be present, but are not part of the configured release task chain.
+The configured release tasks build Android APK/AAB, Web, and Windows (MSIX) artifacts. Other Flutter platform folders may be present, but are not part of the configured release task chain.
 
 ## Getting started
 
@@ -87,6 +102,8 @@ Useful checks:
 
 ```powershell
 flutter analyze
+flutter test
+powershell -ExecutionPolicy Bypass -File scripts/audit-docs.ps1
 ```
 
 ## Release builds

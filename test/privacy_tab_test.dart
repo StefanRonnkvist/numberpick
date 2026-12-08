@@ -43,15 +43,15 @@ void main() {
     PackageInfo.setMockInitialValues(
       appName: 'Number Pick',
       packageName: 'com.stefanronnkvist.paid.numberpick',
-      version: '0.1.60',
-      buildNumber: '61',
+      version: '0.1.61',
+      buildNumber: '62',
       buildSignature: '',
     );
     resetPrivacyVariablesForTesting();
     PrivacyKit.client = MockClient((request) async {
       return http.Response(
         'developer,app_name,package_name,version_number,build_date\n'
-        'Stefan Ronnkvist,Number Pick,com.stefanronnkvist.paid.numberpick,0.1.60+61,12/06/2026\n',
+        'Stefan Ronnkvist,Number Pick,com.stefanronnkvist.paid.numberpick,0.1.61+62,12/06/2026\n',
         200,
       );
     });
@@ -150,7 +150,7 @@ void main() {
     expect(defaultAppDeveloper, equals('Stefan Ronnkvist'));
     expect(defaultAppDisplayName, equals('Number Pick'));
     expect(defaultAppPackageName, equals('com.stefanronnkvist.paid.numberpick'));
-    expect(defaultVersionNumber, equals('0.1.60+61'));
+    expect(defaultVersionNumber, equals('0.1.61+62'));
     expect(isFullPackageName('com.stefanronnkvist.paid.numberpick'), isTrue);
     expect(isFullPackageName('numberpick'), isFalse);
     expect(isFullPackageName('com.example.numberpick'), isFalse);

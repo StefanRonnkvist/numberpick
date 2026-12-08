@@ -62,13 +62,13 @@ if ($pubspec -match '(?m)^version:\s*([0-9]+\.[0-9]+\.[0-9]+\+[0-9]+)\s*$') {
 # Read the top-level phone navigation tabs from Number Pick's app shell.
 $tabBlock = [regex]::Match(
     $help,
-    "TabBar\(\s*controller:\s*_tabController,\s*tabs:\s*const\s*\[(?<tabs>.*?)\]\s*,?\s*\)",
+    "TabBar\(.*?tabs:\s*const\s*\[(?<tabs>.*?)\]\s*,?\s*\)",
     [System.Text.RegularExpressions.RegexOptions]::Singleline
 )
 if (-not $tabBlock.Success) {
     throw 'Could not read the top-level navigation tabs from number_pick_page.dart'
 }
-$appTabs = [regex]::Matches($tabBlock.Groups['tabs'].Value, "Tab\(text:\s*'(?<label>[^']+)'\s*,") |
+$appTabs = [regex]::Matches($tabBlock.Groups['tabs'].Value, "(?:Tab\(text:\s*|text:\s*)'(?<label>[^']+)'") |
     ForEach-Object { $_.Groups['label'].Value }
 $appSubTabs = @()
 
@@ -111,7 +111,12 @@ Add-Check -name 'README documents Information tabs' -passed ($missingInformation
 
 # --- 4. The Help tab covers every navigation tab -----------------------------
 
-$helpSectionTitles = [regex]::Matches($help, "title:\s*'(?<title>[^']+)'") |
+$helpTabWidgetPath = Join-Path $root 'lib/features/game/presentation/widgets/help_tab.dart'
+$helpSource = $help
+if (Test-Path $helpTabWidgetPath) {
+    $helpSource = (Get-Content -Path $helpTabWidgetPath -Raw) + "`n" + $help
+}
+$helpSectionTitles = [regex]::Matches($helpSource, "title:\s*'(?<title>[^']+)'") |
     ForEach-Object { $_.Groups['title'].Value }
 Add-Check -name 'Help tab has guidance sections' -passed ($helpSectionTitles.Count -ge 4) -detail (
     "$($helpSectionTitles.Count) sections: $($helpSectionTitles -join '; ')"

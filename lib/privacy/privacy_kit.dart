@@ -56,7 +56,7 @@ const defaultAppDisplayName = 'Number Pick';
 const defaultAppPackageName = 'com.stefanronnkvist.paid.numberpick';
 
 /// Default version number for this app.
-const defaultVersionNumber = '0.1.60+61';
+const defaultVersionNumber = '0.1.61+62';
 
 /// Checks whether [name] is a full reverse-DNS package name (e.g.
 /// `com.stefanronnkvist.paid.numberpick`). A short name without dots (such
