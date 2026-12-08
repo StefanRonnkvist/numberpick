@@ -23,6 +23,7 @@ class _MainAppState extends State<MainApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      title: 'Number Pick',
       debugShowCheckedModeBanner: false,
       themeMode: _themeMode,
       theme: ThemeData(

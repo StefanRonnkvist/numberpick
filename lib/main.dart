@@ -9,5 +9,6 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await PrivacyKit.captureBootVariables();
   unawaited(PrivacyKit.reportAppData());
+  unawaited(PrivacyKit.fetchPrivacyDocument());
   runApp(const MainApp());
 }

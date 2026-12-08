@@ -2,7 +2,7 @@
 
 Number Pick is an arithmetic practice game built around a drag-and-drop loop: solve an equation, find its result among the number tiles, and drag that tile onto the equation. Correct answers replace the problem, so you can keep practicing without restarting a round. Practice addition, subtraction, multiplication, division, or multi-operation expressions.
 
-Current app version: `0.1.61+62` (from `pubspec.yaml`).
+Current app version: `0.1.62+63` (from `pubspec.yaml`).
 
 ## Highlights
 - Practice one or more standard operations, or switch to Complex mode for parenthesized expressions.
@@ -25,7 +25,7 @@ The app has five main sections:
 - **Setting** — choose operations, mode, operand range, equation/tile counts, theme, and score reset.
 - **Help** — learn the controls, modes, scoring, and support options.
 - **Information** — contact support or view submissions.
-- **Privacy** — view the published privacy policy, package identifiers, and local data storage assurances.
+- **Privacy** — view the published privacy policy, loaded dynamically from a single source (`privacy text.txt`) with local data storage assurances.
 
 Players with no recorded attempts initially see Help. The layout adapts to phone, tablet, and desktop widths; the tile board scrolls when needed.
 
@@ -75,7 +75,7 @@ The codebase is organized into modular feature layers with simplified logic:
     - `widgets/shrinking_tab.dart`: adaptive navigation tabs designed for compact screens.
     - `widgets/speech_bubble.dart`: answer reveal tooltip custom painter.
 - `lib/contact`: feedback form (`contact_page.dart`) and submissions CSV table viewer (`submissions_csv_page.dart`).
-- `lib/privacy`: privacy policy and startup diagnostics module (`privacy_kit.dart`, `privacy_policy_view.dart`).
+- `lib/privacy`: portable privacy module (`privacy_kit.dart`) fetching single-source policy copy from `privacy text.txt` with dynamic project table and offline defaults, plus compatibility wrapper (`privacy_policy_view.dart`).
 - `store_listing/`: Google Play store short and long descriptions (`store_listing/google_play_short_description.txt` and `store_listing/google_play_long_description.txt`).
 - `scripts/`: release automation, doc consistency audit (`scripts/audit-docs.ps1`), and version management (`scripts/bump-version.ps1`).
 - `test/`: unit and widget test suite covering the math engine, privacy tab, and settings panel.

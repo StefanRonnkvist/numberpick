@@ -6,8 +6,6 @@ import 'package:numberpick/contact/contact_page.dart';
 import 'package:numberpick/contact/submissions_csv_page.dart';
 import 'package:numberpick/features/game/data/score_storage.dart';
 import 'package:numberpick/features/game/domain/math_engine.dart';
-import 'package:numberpick/features/game/domain/models.dart';
-import 'package:numberpick/features/game/domain/operation.dart';
 import 'package:numberpick/features/game/presentation/widgets/cannon_confetti.dart';
 import 'package:numberpick/features/game/presentation/widgets/game_settings_panel.dart';
 import 'package:numberpick/features/game/presentation/widgets/help_tab.dart';

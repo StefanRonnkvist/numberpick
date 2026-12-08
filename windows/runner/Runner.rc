@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.example" "\0"
-            VALUE "FileDescription", "numberpick" "\0"
+            VALUE "CompanyName", "Stefan Ronnkvist" "\0"
+            VALUE "FileDescription", "Number Pick" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "numberpick" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 com.example. All rights reserved." "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 Stefan Ronnkvist. All rights reserved." "\0"
             VALUE "OriginalFilename", "numberpick.exe" "\0"
-            VALUE "ProductName", "numberpick" "\0"
+            VALUE "ProductName", "Number Pick" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

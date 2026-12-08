@@ -155,4 +155,130 @@ void main() {
     expect(isFullPackageName('numberpick'), isFalse);
     expect(isFullPackageName('com.example.numberpick'), isFalse);
   });
+
+  group('Single source privacy text', () {
+    const samplePrivacyText = '''\uFEFF<title>Privacy Policy and Warranty</title>
+<title>Projects</title><description>
+This policy applies to each of the following projects, read from the published app</description> 
+<title>Information Collection</title><description>
+This website may collect information that you provide directly, such as your name, email address, and the contents of messages you send through a contact form.</description>
+<title>Data Storage</title><description>
+All storage is local to your device. Nothing is stored remotely, and no data is uploaded to a server or any cloud service.</description>
+<title>How Information Is Used</title><description>
+Information you provide is used to respond to inquiries, maintain the website, and improve its content and functionality.</description>
+<title>Information Sharing</title><description>
+Personal information is not sold or rented. It may be disclosed when required by law or when necessary to protect the website and its users.</description>
+<title>Third-Party Services</title><description>
+No third-party services are used. Because no third-party services are involved, no data is collected by or shared with third parties.</description>
+<title>Warranty Disclaimer</title><description>
+The website and its content are provided as is, without warranties of any kind. Availability, accuracy, and fitness for a particular purpose are not guaranteed.</description>
+<title>Policy Changes</title><description>
+This policy may be updated periodically. Any changes will be shown on this page with a revised effective date.</description>''';
+
+    test('parsePrivacyText parses single source format with BOM and sections', () {
+      final doc = parsePrivacyText(samplePrivacyText);
+      expect(doc.title, equals('Privacy Policy and Warranty'));
+      expect(doc.projectsTitle, equals('Projects'));
+      expect(
+        doc.projectsDescription,
+        equals(
+          'This policy applies to each of the following projects, read from the published app',
+        ),
+      );
+      expect(doc.sections.length, equals(7));
+      expect(doc.sections.first.title, equals('Information Collection'));
+      expect(doc.sections.last.title, equals('Policy Changes'));
+    });
+
+    test('parsePrivacyText reflects single source custom updates', () {
+      const customText = '''
+<title>Updated Stefan Privacy Policy</title>
+<title>Projects</title><description>
+Custom single-source project description.</description>
+<title>Single Source Section</title><description>
+This description comes directly from the server file.</description>
+''';
+      final doc = parsePrivacyText(customText);
+      expect(doc.title, equals('Updated Stefan Privacy Policy'));
+      expect(doc.projectsTitle, equals('Projects'));
+      expect(doc.projectsDescription, equals('Custom single-source project description.'));
+      expect(doc.sections.length, equals(1));
+      expect(doc.sections.first.title, equals('Single Source Section'));
+      expect(doc.sections.first.description, equals('This description comes directly from the server file.'));
+    });
+
+    test('fetchHostedPrivacyDocument fetches from single source text endpoint', () async {
+      final mock = MockClient((request) async {
+        return http.Response(samplePrivacyText, 200);
+      });
+
+      final doc = await fetchHostedPrivacyDocument(client: mock);
+      expect(doc.title, equals('Privacy Policy and Warranty'));
+      expect(doc.projectsDescription, contains('read from the published app'));
+      expect(doc.sections.length, equals(7));
+    });
+
+    testWidgets('PrivacyTab renders single-source text changes dynamically', (
+      WidgetTester tester,
+    ) async {
+      final mock = MockClient((request) async {
+        if (request.url.path.contains('privacy') || request.url.path.contains('text')) {
+          return http.Response(
+            '<title>Single Source Dynamic Policy</title>\n'
+            '<title>Projects</title><description>\n'
+            'Dynamic single source project intro text.</description>\n'
+            '<title>Dynamic Custom Section</title><description>\n'
+            'Dynamic body updated without rebuilding the app.</description>\n',
+            200,
+          );
+        }
+        return http.Response(
+          'developer,app_name,package_name,version_number,build_date\n'
+          'Stefan Ronnkvist,Number Pick,com.stefanronnkvist.paid.numberpick,0.1.61+62,12/06/2026\n',
+          200,
+        );
+      });
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(body: PrivacyTab(client: mock)),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(find.text('Single Source Dynamic Policy'), findsOneWidget);
+      expect(find.text('Dynamic single source project intro text.'), findsOneWidget);
+      expect(find.text('Dynamic Custom Section'), findsOneWidget);
+      expect(find.text('Dynamic body updated without rebuilding the app.'), findsOneWidget);
+    });
+
+    test('fetchHostedPrivacyDocument supports http://stefanronnkvist privacy text.txt', () async {
+      late Uri requestedUri;
+      final mock = MockClient((request) async {
+        requestedUri = request.url;
+        return http.Response(samplePrivacyText, 200);
+      });
+
+      final doc = await fetchHostedPrivacyDocument(
+        client: mock,
+        url: 'http://stefanronnkvist privacy text.txt',
+      );
+      expect(requestedUri.scheme, equals('http'));
+      expect(requestedUri.host, equals('stefanronnkvist.com'));
+      expect(requestedUri.path, equals('/privacy%20text.txt'));
+      expect(doc.title, equals('Privacy Policy and Warranty'));
+    });
+
+    test('fetchHostedPrivacyDocument falls back gracefully to defaults on network error', () async {
+      final mock = MockClient((request) async {
+        return http.Response('Server error', 500);
+      });
+
+      final doc = await fetchHostedPrivacyDocument(client: mock);
+      expect(doc.title, equals('Privacy Policy and Warranty'));
+      expect(doc.sections.length, equals(7));
+      expect(doc.sections.first.title, equals('Information Collection'));
+    });
+  });
 }
