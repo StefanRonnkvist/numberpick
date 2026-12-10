@@ -13,7 +13,6 @@ import 'package:numberpick/features/game/presentation/widgets/number_tiles_board
 import 'package:numberpick/features/game/presentation/widgets/score_board.dart';
 import 'package:numberpick/features/game/presentation/widgets/shrinking_tab.dart';
 import 'package:numberpick/features/game/presentation/widgets/speech_bubble.dart';
-import 'package:numberpick/privacy/privacy_kit.dart';
 
 export 'package:numberpick/features/game/domain/math_engine.dart';
 export 'package:numberpick/features/game/presentation/widgets/help_tab.dart';
@@ -40,7 +39,6 @@ class _NumberPickPageState extends State<NumberPickPage>
     with TickerProviderStateMixin {
   static const int _gameTabIndex = 0;
   static const int _helpTabIndex = 2;
-  static const int _privacyTabIndex = 4;
   static const int _problemCount = 12;
   static const int _minimumEquationDisplayCount = 1;
   static const int _defaultSquaresPerEquation = 3;
@@ -141,7 +139,7 @@ class _NumberPickPageState extends State<NumberPickPage>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 5, vsync: this);
+    _tabController = TabController(length: 4, vsync: this);
     _confettiController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 2500),
@@ -782,7 +780,7 @@ class _NumberPickPageState extends State<NumberPickPage>
         title: const Text('Number Pick'),
         bottom: TabBar(
           controller: _tabController,
-          // Five icon-and-label tabs do not fit on phone widths, so let each
+          // Four icon-and-label tabs do not fit on phone widths, so let each
           // label shrink instead of being clipped by its tab.
           labelPadding: const EdgeInsets.symmetric(horizontal: 2),
           tabs: const [
@@ -810,12 +808,6 @@ class _NumberPickPageState extends State<NumberPickPage>
                 icon: Icons.info_outline,
               ),
             ),
-            Tab(
-              child: ShrinkingTabContent(
-                text: 'Privacy',
-                icon: Icons.privacy_tip_outlined,
-              ),
-            ),
           ],
         ),
       ),
@@ -826,7 +818,6 @@ class _NumberPickPageState extends State<NumberPickPage>
           _buildSettingsContent(),
           _buildHelpContent(),
           _buildInformationContent(),
-          _buildPrivacyContent(),
         ],
       ),
     );
@@ -904,10 +895,6 @@ class _NumberPickPageState extends State<NumberPickPage>
               icon: Icon(Icons.info_outline),
               label: Text('Information'),
             ),
-            NavigationRailDestination(
-              icon: Icon(Icons.privacy_tip_outlined),
-              label: Text('Privacy'),
-            ),
           ],
         );
       },
@@ -925,10 +912,6 @@ class _NumberPickPageState extends State<NumberPickPage>
 
     if (index == 2) {
       return _buildHelpContent();
-    }
-
-    if (index == _privacyTabIndex) {
-      return _buildPrivacyContent();
     }
 
     return _buildInformationContent();
@@ -976,10 +959,6 @@ class _NumberPickPageState extends State<NumberPickPage>
         ),
       ),
     );
-  }
-
-  Widget _buildPrivacyContent() {
-    return const PrivacyTab();
   }
 
   Widget _buildGameContent() {

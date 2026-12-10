@@ -75,16 +75,6 @@ class HelpTab extends StatelessWidget {
                       'Setting: Adjust operand ranges, equation limits, tile counts, active operations, game mode, and visual theme.',
                       'Help: Read controls, gameplay instructions, scoring rubrics, and feature guides anytime.',
                       'Information: Contact support directly with questions and diagnostic metadata, or view recent submissions.',
-                      'Privacy: Review the published privacy policy, loaded from a live single source (privacy text.txt) with full local-storage assurances.',
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  _buildHelpSection(
-                    title: 'Privacy and local storage',
-                    bullets: const [
-                      'The privacy policy is loaded from a single-source text document (privacy text.txt) on StefanRonnkvist.com so terms remain consistent and current across platforms.',
-                      'All scores, settings, and gameplay data are kept strictly local to your device using local storage.',
-                      'Number Pick plays completely offline. Network access is only required to load the live privacy document, submit a contact message, or fetch submissions.',
                     ],
                   ),
                   const SizedBox(height: 16),

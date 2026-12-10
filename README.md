@@ -19,13 +19,12 @@ Current app version: `0.1.62+63` (from `pubspec.yaml`).
 - Practice addition, subtraction, multiplication, division, or a mix of the four. Division problems use whole-number answers.
 - Turn on Complex for parenthesized expressions that combine operations. These attempts are scored separately from standard operation practice.
 
-The app has five main sections:
+The app has four main sections:
 
 - **Game** — solve and match equations while viewing scores.
 - **Setting** — choose operations, mode, operand range, equation/tile counts, theme, and score reset.
 - **Help** — learn the controls, modes, scoring, and support options.
 - **Information** — contact support or view submissions.
-- **Privacy** — view the published privacy policy, loaded dynamically from a single source (`privacy text.txt`) with local data storage assurances.
 
 Players with no recorded attempts initially see Help. The layout adapts to phone, tablet, and desktop widths; the tile board scrolls when needed.
 
@@ -75,10 +74,9 @@ The codebase is organized into modular feature layers with simplified logic:
     - `widgets/shrinking_tab.dart`: adaptive navigation tabs designed for compact screens.
     - `widgets/speech_bubble.dart`: answer reveal tooltip custom painter.
 - `lib/contact`: feedback form (`contact_page.dart`) and submissions CSV table viewer (`submissions_csv_page.dart`).
-- `lib/privacy`: portable privacy module (`privacy_kit.dart`) fetching single-source policy copy from `privacy text.txt` with dynamic project table and offline defaults, plus compatibility wrapper (`privacy_policy_view.dart`).
 - `store_listing/`: Google Play store short and long descriptions (`store_listing/google_play_short_description.txt` and `store_listing/google_play_long_description.txt`).
 - `scripts/`: release automation, doc consistency audit (`scripts/audit-docs.ps1`), and version management (`scripts/bump-version.ps1`).
-- `test/`: unit and widget test suite covering the math engine, privacy tab, and settings panel.
+- `test/`: unit and widget test suite covering the math engine and settings panel.
 
 ## Tech stack
 
