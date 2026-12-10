@@ -2,7 +2,7 @@
 
 Number Pick is an arithmetic practice game built around a drag-and-drop loop: solve an equation, find its result among the number tiles, and drag that tile onto the equation. Correct answers replace the problem, so you can keep practicing without restarting a round. Practice addition, subtraction, multiplication, division, or multi-operation expressions.
 
-Current app version: `0.1.62+63` (from `pubspec.yaml`).
+Current app version: `0.1.64+65` (from `pubspec.yaml`).
 
 ## Highlights
 - Practice one or more standard operations, or switch to Complex mode for parenthesized expressions.
@@ -24,7 +24,7 @@ The app has four main sections:
 - **Game** — solve and match equations while viewing scores.
 - **Setting** — choose operations, mode, operand range, equation/tile counts, theme, and score reset.
 - **Help** — learn the controls, modes, scoring, and support options.
-- **Information** — contact support or view submissions.
+- **Information** — contact support, view submissions, or explicitly upload saved app data after confirmation.
 
 Players with no recorded attempts initially see Help. The layout adapts to phone, tablet, and desktop widths; the tile board scrolls when needed.
 
@@ -50,26 +50,28 @@ The equation count is limited by available screen height, so fewer equations may
 
 ## Help, contact, and submissions
 
-The in-app **Help** section explains controls, practice settings, scores, sections, and support. **Information** contains two tabs:
+The in-app **Help** section explains controls, practice settings, scores, sections, and support. **Information** contains three tabs:
 
 - **Contact** sends the name, return email, and question you enter to the configured support service. The request also includes detected app version and build, package name, platform, screen orientation, and layout size category.
 - **Submissions** downloads the submissions CSV and displays only rows matching this app's package name.
+- **Upload Data** sends a CSV snapshot of this device's saved SharedPreferences values (including scores and practice settings) to `https://stefanronnkvisdt.com/appdata.csv`, but only after you explicitly choose Upload Data and confirm.
 
-Gameplay works offline. Contacting support and loading submissions require an internet connection. Contact details and diagnostic metadata are sent only when you submit the form.
+Gameplay works offline. Contacting support, loading submissions, and uploading data require an internet connection. Contact details and diagnostic metadata are sent only when you submit the contact form; saved app data is sent only after the separate upload confirmation.
 
 ## Project layout and architecture
 
-The codebase is organized into modular feature layers with simplified logic:
+The Dart source is kept to a small feature-oriented tree; platform-specific Flutter folders remain for builds, and network requests stay in the contact, submissions, and uploader flows:
 
-- `lib/app`: application shell (`app.dart`), theme management, and splash transition (`splash_screen.dart`).
+- `lib/app`: application shell (`app.dart`) and splash transition (`splash_screen.dart`); app-wide theme selection is owned by the shell and passed to the game page.
 - `lib/features/game`:
   - `domain/`: pure arithmetic generator and evaluation engine (`math_engine.dart`), data models (`models.dart`), and operations (`operation.dart`).
-  - `data/`: local persistence for scores and user practice preferences (`score_storage.dart`).
+  - `data/`: local persistence (`score_storage.dart`) and explicit CSV upload of saved app data (`app_data_uploader.dart`).
   - `presentation/`: game page coordinator (`number_pick_page.dart`) and modular UI components:
     - `widgets/game_settings_panel.dart`: practice configuration sliders, operation checkboxes, and theme controls.
     - `widgets/score_board.dart`: responsive score cards and grade calculation.
     - `widgets/number_tiles_board.dart`: draggable tile grid with auto-layout and responsive scrolling.
     - `widgets/help_tab.dart`: dedicated help and guidance view.
+    - `widgets/app_data_upload_panel.dart`: confirmed, user-initiated upload flow for saved app data.
     - `widgets/cannon_confetti.dart`: celebratory particle burst painter for the 90% accuracy milestone.
     - `widgets/shrinking_tab.dart`: adaptive navigation tabs designed for compact screens.
     - `widgets/speech_bubble.dart`: answer reveal tooltip custom painter.
@@ -83,7 +85,8 @@ The codebase is organized into modular feature layers with simplified logic:
 - Flutter and Dart with Material 3
 - `material_ui: ^1.11.0` for styled UI components
 - `shared_preferences` for local score and preference persistence
-- `http` for support contact and submissions CSV retrieval
+- `http` for support contact, submissions CSV retrieval, and explicit app-data CSV upload
+- Android internet permission is declared for these optional network features; game practice and saved data remain local/offline.
 - `package_info_plus` for application version and package identification
 
 ## Supported targets

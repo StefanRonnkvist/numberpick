@@ -1,7 +1,7 @@
 name: numberpick
-description: "Number Pick – math practice game by StefanRonnkvist.com"
+description: "Offline arithmetic practice game with drag-and-drop equations, scores, and adjustable settings."
 publish_to: 'none'
-version: 0.1.64+65
+version: 0.1.65+66
 
 environment:
   sdk: ^3.12.1
@@ -21,12 +21,12 @@ dev_dependencies:
   msix: ^3.16.13
 
 msix_config:
-  msix_version: 0.1.64.0
+  msix_version: 0.1.65.0
   identity_name: 55452StefanGustafRonnkvis.NumberPicker
   publisher: CN=D86EECB8-9833-4146-BF0B-94BAB034D0E9
   publisher_display_name: Stefan Ronnkvist
   display_name: Number Pick
-  app_description: Math practice game by StefanRonnkvist.com
+  app_description: Offline arithmetic practice game with customizable drag-and-drop equations. Optional internet features include contact, submissions, and confirmed app-data upload.
 
 flutter:
   uses-material-design: true

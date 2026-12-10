@@ -6,6 +6,7 @@ import 'package:numberpick/contact/contact_page.dart';
 import 'package:numberpick/contact/submissions_csv_page.dart';
 import 'package:numberpick/features/game/data/score_storage.dart';
 import 'package:numberpick/features/game/domain/math_engine.dart';
+import 'package:numberpick/features/game/presentation/widgets/app_data_upload_panel.dart';
 import 'package:numberpick/features/game/presentation/widgets/cannon_confetti.dart';
 import 'package:numberpick/features/game/presentation/widgets/game_settings_panel.dart';
 import 'package:numberpick/features/game/presentation/widgets/help_tab.dart';
@@ -461,8 +462,6 @@ class _NumberPickPageState extends State<NumberPickPage>
     });
   }
 
-
-
   void _dismissCannonConfetti() {
     _cannonConfettiOverlay?.remove();
     _cannonConfettiOverlay = null;
@@ -491,8 +490,6 @@ class _NumberPickPageState extends State<NumberPickPage>
     _cannonConfettiOverlay = entry;
     _confettiController.forward(from: 0);
   }
-
-
 
   NumberTile _buildNumberTile(
     int index,
@@ -927,7 +924,7 @@ class _NumberPickPageState extends State<NumberPickPage>
       child: _panel(
         padding: const EdgeInsets.all(16),
         child: DefaultTabController(
-          length: 2,
+          length: 3,
           child: Column(
             children: [
               TabBar(
@@ -940,6 +937,10 @@ class _NumberPickPageState extends State<NumberPickPage>
                     text: 'Submissions',
                     icon: Icon(Icons.table_chart_outlined),
                   ),
+                  Tab(
+                    text: 'Upload Data',
+                    icon: Icon(Icons.cloud_upload_outlined),
+                  ),
                 ],
               ),
               const SizedBox(height: 12),
@@ -951,6 +952,7 @@ class _NumberPickPageState extends State<NumberPickPage>
                       showAppBar: false,
                     ),
                     const SubmissionsCsvPage(showAppBar: false),
+                    const AppDataUploadPanel(),
                   ],
                 ),
               ),

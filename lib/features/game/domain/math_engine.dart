@@ -351,13 +351,6 @@ class MathProblemGenerator {
         leftResult,
         rightResult,
       );
-
-      if (!_isWholeNumberResult(firstOp, leftResult) ||
-          !_isWholeNumberResult(thirdOp, rightResult) ||
-          !_isWholeNumberResult(secondOp, combinedResult)) {
-        continue;
-      }
-
       if (combinedResult == null) {
         continue;
       }
@@ -387,15 +380,5 @@ class MathProblemGenerator {
       enabledOperations: operations,
       random: random,
     );
-  }
-
-  static bool _isWholeNumberResult(Operation operation, int? result) {
-    if (result == null) {
-      return false;
-    }
-    if (operation == Operation.division) {
-      return result == result.toDouble().truncateToDouble();
-    }
-    return true;
   }
 }
