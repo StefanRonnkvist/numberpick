@@ -56,7 +56,6 @@ class _NumberPickPageState extends State<NumberPickPage>
   final Random _random = Random();
   final ScoreStorage _scoreStorage = ScoreStorage();
   late final TabController _tabController;
-  GameMode _gameMode = GameMode.standard;
   String _mathType = 'Standard';
 
   RangeValues _operandRange = const RangeValues(0, 20);
@@ -285,7 +284,7 @@ class _NumberPickPageState extends State<NumberPickPage>
       }
       setState(() {
         _columnCount = fitColumns;
-        _rebuildAll();
+        _rebuildNumberTiles();
       });
     });
   }
@@ -345,7 +344,9 @@ class _NumberPickPageState extends State<NumberPickPage>
 
         if (previousEquationCount != _equationCount ||
             previousTileCount != _numberTileCount) {
-          _rebuildAll();
+          // The problems themselves are unchanged, so only respace the tiles;
+          // regenerating them would also invalidate the answers still required.
+          _rebuildNumberTiles();
         }
       });
     });
@@ -353,9 +354,12 @@ class _NumberPickPageState extends State<NumberPickPage>
 
   /// Generates a problem from the current mode, range, and enabled operations.
   MathProblem _buildMathProblem() {
+    final GameMode gameMode = _mathType == 'Complex'
+        ? GameMode.complex
+        : GameMode.standard;
     return MathProblemGenerator.generateProblem(
       problemId: _nextProblemId++,
-      gameMode: _gameMode,
+      gameMode: gameMode,
       operandMin: _operandMin,
       operandMax: _operandMax,
       enabledOperations: _enabledOperations,
@@ -964,7 +968,6 @@ class _NumberPickPageState extends State<NumberPickPage>
   }
 
   Widget _buildGameContent() {
-    _gameMode = _mathType == 'Complex' ? GameMode.complex : GameMode.standard;
     return _buildGameContentBody();
   }
 
@@ -977,7 +980,7 @@ class _NumberPickPageState extends State<NumberPickPage>
             correctByOperation: _correctByOperation,
             incorrectByOperation: _incorrectByOperation,
             enabledOperations: _enabledOperations,
-            showComplexScore: _gameMode == GameMode.complex,
+            showComplexScore: _mathType == 'Complex',
           ),
           const SizedBox(height: 12),
           Expanded(

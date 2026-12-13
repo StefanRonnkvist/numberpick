@@ -2,7 +2,7 @@
 
 Number Pick is an arithmetic practice game built around a drag-and-drop loop: solve an equation, find its result among the number tiles, and drag that tile onto the equation. Correct answers replace the problem, so you can keep practicing without restarting a round. Practice addition, subtraction, multiplication, division, or multi-operation expressions.
 
-Current app version: `0.1.64+65` (from `pubspec.yaml`).
+Current app version: `0.1.65+66` (from `pubspec.yaml`).
 
 ## Highlights
 - Practice one or more standard operations, or switch to Complex mode for parenthesized expressions.
@@ -57,6 +57,8 @@ The in-app **Help** section explains controls, practice settings, scores, sectio
 - **Upload Data** sends a CSV snapshot of this device's saved SharedPreferences values (including scores and practice settings) to `https://stefanronnkvisdt.com/appdata.csv`, but only after you explicitly choose Upload Data and confirm.
 
 Gameplay works offline. Contacting support, loading submissions, and uploading data require an internet connection. Contact details and diagnostic metadata are sent only when you submit the contact form; saved app data is sent only after the separate upload confirmation.
+
+On startup, the app also makes one best-effort, non-blocking report to `https://stefanronnkvist.com/appdata.php`. This report sends only the app name, package name, developer name (`Stefan Ronnkvist`), and build date. It contains no scores, settings, device identifiers, contact details, or uploaded file content.
 
 ## Project layout and architecture
 

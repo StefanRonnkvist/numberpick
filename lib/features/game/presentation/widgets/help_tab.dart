@@ -83,7 +83,7 @@ class HelpTab extends StatelessWidget {
                     bullets: const [
                       'Information contains Contact, Submissions, and Upload Data. Contact sends your name, return email, and question; Submissions downloads the submissions CSV and shows rows matching this app package; Upload Data sends saved app data only after confirmation.',
                       'A submitted contact request also includes detected app version and build, package name, platform, screen orientation, and layout size category.',
-                      'Gameplay works offline. Contact, Submissions, and Upload Data need an internet connection. Contact details and diagnostics are sent only when you submit the form. Upload Data sends saved SharedPreferences values to the app data endpoint only after you select Upload Data and confirm; this includes scores and practice settings.',
+                      'Gameplay works offline. At startup, the app makes one non-blocking report containing only the app name, package name, developer name, and build date. Contact, Submissions, and Upload Data need an internet connection. Contact details and diagnostics are sent only when you submit the form. Upload Data sends saved SharedPreferences values to the app data endpoint only after you select Upload Data and confirm; this includes scores and practice settings.',
                     ],
                   ),
                 ],

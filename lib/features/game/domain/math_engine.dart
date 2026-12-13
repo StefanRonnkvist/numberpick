@@ -9,6 +9,9 @@ export 'package:numberpick/features/game/domain/operation.dart';
 enum GameMode { standard, complex }
 
 /// Returns the arithmetic symbol representing [operation].
+///
+/// [Operation.complex] has no symbol of its own; it is rendered as a
+/// multi-operation expression by [buildComplexMathExpression] instead.
 String operatorSymbol(Operation operation) {
   switch (operation) {
     case Operation.addition:
@@ -20,7 +23,11 @@ String operatorSymbol(Operation operation) {
     case Operation.division:
       return '/';
     case Operation.complex:
-      return '∘';
+      throw ArgumentError.value(
+        operation,
+        'operation',
+        'Complex is a mode, not a single operation symbol.',
+      );
   }
 }
 
@@ -42,7 +49,11 @@ String formatComplexOperand(
     case Operation.division:
       return '($leftExpr/$rightExpr)';
     case Operation.complex:
-      return '($leftExpr?$rightExpr)';
+      throw ArgumentError.value(
+        operation,
+        'operation',
+        'Nested complex operands are not supported.',
+      );
   }
 }
 
@@ -97,8 +108,9 @@ int? evaluateOperation(Operation operation, int left, int right) {
 
 /// Builds shuffled, unique tile values that include each required answer.
 ///
-/// When the requested range is too small, its upper bound is expanded enough
-/// to fill [tileCount].
+/// The range never shrinks: `[minValue, maxValue]` is widened when it cannot
+/// hold [tileCount] distinct values, or when a required answer lies outside it.
+/// At most [tileCount] values are returned.
 List<int> buildUniqueTileValues({
   required int tileCount,
   required int minValue,
@@ -106,21 +118,37 @@ List<int> buildUniqueTileValues({
   required List<int> requiredValues,
   required Random random,
 }) {
+  if (tileCount <= 0) {
+    return <int>[];
+  }
+
   final Set<int> usedValues = <int>{};
   final List<int> values = <int>[];
 
   for (final int requiredValue in requiredValues) {
-    if (!usedValues.contains(requiredValue)) {
-      usedValues.add(requiredValue);
+    if (values.length >= tileCount) {
+      break;
+    }
+    if (usedValues.add(requiredValue)) {
       values.add(requiredValue);
     }
   }
 
-  final int neededValues = max(0, tileCount - values.length);
-  final int expandedMaxValue = maxValue + max(0, neededValues);
+  // Keep the requested range, widened so it can supply every value and so it
+  // covers any required value that fell outside it.
+  int lowerBound = minValue;
+  int upperBound = max(lowerBound, maxValue);
+  for (final int requiredValue in requiredValues) {
+    lowerBound = min(lowerBound, requiredValue);
+    upperBound = max(upperBound, requiredValue);
+  }
+  // Required values already count as tiles, so the range only needs enough
+  // integers to cover [tileCount] distinct values in total.
+  upperBound = max(upperBound, lowerBound + tileCount - 1);
+
   final List<int> candidates = List<int>.generate(
-    expandedMaxValue - minValue + 1,
-    (index) => minValue + index,
+    upperBound - lowerBound + 1,
+    (index) => lowerBound + index,
   )..shuffle(random);
 
   for (final int candidate in candidates) {
@@ -128,25 +156,7 @@ List<int> buildUniqueTileValues({
       break;
     }
 
-    if (usedValues.contains(candidate)) {
-      continue;
-    }
-
-    usedValues.add(candidate);
-    values.add(candidate);
-  }
-
-  if (values.length < tileCount) {
-    for (int candidate = minValue; candidate <= expandedMaxValue; candidate++) {
-      if (values.length >= tileCount) {
-        break;
-      }
-
-      if (usedValues.contains(candidate)) {
-        continue;
-      }
-
-      usedValues.add(candidate);
+    if (usedValues.add(candidate)) {
       values.add(candidate);
     }
   }
@@ -166,6 +176,23 @@ class MathProblemGenerator {
     return minValue + random.nextInt(maxValue - minValue + 1);
   }
 
+  /// Returns the single operations that can form a problem.
+  ///
+  /// Empty input falls back to [fallback], and [Operation.complex] is dropped
+  /// because it is a mode rather than an arithmetic operation. Dropping it also
+  /// prevents a complex problem from selecting `complex` again and recursing
+  /// into itself indefinitely.
+  static List<Operation> _normalizeOperations(
+    List<Operation> operations, {
+    List<Operation> fallback = const [Operation.addition],
+  }) {
+    final List<Operation> normalized = <Operation>[
+      for (final Operation operation in operations)
+        if (operation != Operation.complex) operation,
+    ];
+    return normalized.isEmpty ? fallback : normalized;
+  }
+
   /// Builds a problem based on the requested [gameMode], [operandMin], [operandMax],
   /// and [enabledOperations].
   static MathProblem generateProblem({
@@ -176,22 +203,16 @@ class MathProblemGenerator {
     required List<Operation> enabledOperations,
     required Random random,
   }) {
+    final List<Operation> normalizedOperations = _normalizeOperations(
+      enabledOperations,
+    );
+
     if (gameMode == GameMode.complex) {
       return generateComplexProblem(
         problemId: problemId,
         operandMin: operandMin,
         operandMax: operandMax,
-        enabledOperations: enabledOperations,
-        random: random,
-      );
-    }
-
-    if (enabledOperations.isEmpty) {
-      return generateStandardProblem(
-        problemId: problemId,
-        operandMin: operandMin,
-        operandMax: operandMax,
-        enabledOperations: const [Operation.addition],
+        enabledOperations: normalizedOperations,
         random: random,
       );
     }
@@ -200,7 +221,7 @@ class MathProblemGenerator {
       problemId: problemId,
       operandMin: operandMin,
       operandMax: operandMax,
-      enabledOperations: enabledOperations,
+      enabledOperations: normalizedOperations,
       random: random,
     );
   }
@@ -213,9 +234,7 @@ class MathProblemGenerator {
     required List<Operation> enabledOperations,
     required Random random,
   }) {
-    final List<Operation> operations = enabledOperations.isEmpty
-        ? const [Operation.addition]
-        : enabledOperations;
+    final List<Operation> operations = _normalizeOperations(enabledOperations);
     final Operation selected = operations[random.nextInt(operations.length)];
 
     switch (selected) {
@@ -230,15 +249,17 @@ class MathProblemGenerator {
         );
 
       case Operation.subtraction:
-        final int a = randomIntInRange(random, operandMin, operandMax);
-        final int b = randomIntInRange(random, operandMin, operandMax);
-        final int left = max(a, b);
-        final int right = min(a, b);
+        final int left = randomIntInRange(random, operandMin, operandMax);
+        final int right = randomIntInRange(random, operandMin, operandMax);
+        // Operands are sampled independently, so the smaller one must lead:
+        // after `max`/`min` the result only stays non-negative when equal.
+        final int smaller = min(left, right);
+        final int larger = max(left, right);
         return MathProblem(
           id: problemId,
           operation: Operation.subtraction,
-          expression: '$left-$right',
-          result: left - right,
+          expression: '$larger-$smaller',
+          result: larger - smaller,
         );
 
       case Operation.multiplication:
@@ -254,14 +275,18 @@ class MathProblemGenerator {
       case Operation.division:
         final int divisorMin = max(1, operandMin);
         final int maxDivisor = max(divisorMin, operandMax);
-        final List<int> divisors = <int>[];
-        for (int candidate = divisorMin; candidate <= maxDivisor; candidate++) {
-          if (candidate != 0) {
-            divisors.add(candidate);
+
+        // Build divisor/quotient pairs instead of picking a divisor up front so
+        // a valid whole-number division exists even for a one-value range.
+        final List<({int divisor, int quotient})> candidates =
+            <({int divisor, int quotient})>[];
+        for (int divisor = divisorMin; divisor <= maxDivisor; divisor++) {
+          for (int quotient = divisorMin; quotient <= operandMax; quotient++) {
+            candidates.add((divisor: divisor, quotient: quotient));
           }
         }
 
-        if (divisors.isEmpty) {
+        if (candidates.isEmpty) {
           return MathProblem(
             id: problemId,
             operation: Operation.addition,
@@ -270,37 +295,13 @@ class MathProblemGenerator {
           );
         }
 
-        final int divisor = divisors[random.nextInt(divisors.length)];
-        final int quotientMin = max(1, operandMin);
-        final int quotientMax = operandMax;
-        final List<int> validQuotients = <int>[];
-        for (int quotient = quotientMin; quotient <= quotientMax; quotient++) {
-          final int? result = resolveWholeNumberDivision(
-            quotient * divisor,
-            divisor,
-          );
-          if (result != null && result == quotient) {
-            validQuotients.add(quotient);
-          }
-        }
-
-        if (validQuotients.isEmpty) {
-          return MathProblem(
-            id: problemId,
-            operation: Operation.addition,
-            expression: '$operandMin+$operandMax',
-            result: operandMin + operandMax,
-          );
-        }
-
-        final int quotient =
-            validQuotients[random.nextInt(validQuotients.length)];
-        final int dividend = divisor * quotient;
+        final ({int divisor, int quotient}) pick =
+            candidates[random.nextInt(candidates.length)];
         return MathProblem(
           id: problemId,
           operation: Operation.division,
-          expression: '$dividend/$divisor',
-          result: quotient,
+          expression: '${pick.divisor * pick.quotient}/${pick.divisor}',
+          result: pick.quotient,
         );
 
       case Operation.complex:
@@ -308,7 +309,7 @@ class MathProblemGenerator {
           problemId: problemId,
           operandMin: operandMin,
           operandMax: operandMax,
-          enabledOperations: enabledOperations,
+          enabledOperations: operations,
           random: random,
         );
     }
@@ -322,14 +323,15 @@ class MathProblemGenerator {
     required List<Operation> enabledOperations,
     required Random random,
   }) {
-    final List<Operation> operations = enabledOperations.isEmpty
-        ? const [
-            Operation.addition,
-            Operation.subtraction,
-            Operation.multiplication,
-            Operation.division,
-          ]
-        : enabledOperations;
+    final List<Operation> operations = _normalizeOperations(
+      enabledOperations,
+      fallback: const [
+        Operation.addition,
+        Operation.subtraction,
+        Operation.multiplication,
+        Operation.division,
+      ],
+    );
 
     for (int attempt = 0; attempt < 50; attempt++) {
       final Operation firstOp = operations[random.nextInt(operations.length)];

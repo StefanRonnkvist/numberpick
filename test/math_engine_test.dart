@@ -23,12 +23,15 @@ void main() {
   });
 
   group('MathEngine - operatorSymbol and formatting', () {
-    test('operatorSymbol maps all operations', () {
+    test('operatorSymbol maps all single operations', () {
       expect(operatorSymbol(Operation.addition), equals('+'));
       expect(operatorSymbol(Operation.subtraction), equals('-'));
       expect(operatorSymbol(Operation.multiplication), equals('*'));
       expect(operatorSymbol(Operation.division), equals('/'));
-      expect(operatorSymbol(Operation.complex), equals('∘'));
+    });
+
+    test('operatorSymbol rejects complex, which has no single symbol', () {
+      expect(() => operatorSymbol(Operation.complex), throwsArgumentError);
     });
 
     test('formatComplexOperand surrounds operands with parentheses', () {
@@ -36,6 +39,13 @@ void main() {
       expect(
         formatComplexOperand(Operation.multiplication, 4, 5),
         equals('(4*5)'),
+      );
+    });
+
+    test('formatComplexOperand rejects nested complex operations', () {
+      expect(
+        () => formatComplexOperand(Operation.complex, 2, 3),
+        throwsArgumentError,
       );
     });
 
@@ -102,6 +112,47 @@ void main() {
       expect(result.toSet().length, equals(10));
       expect(result.contains(2), isTrue);
     });
+
+    test('widens the range to include a required value below min', () {
+      final List<int> result = buildUniqueTileValues(
+        tileCount: 5,
+        minValue: 10,
+        maxValue: 20,
+        requiredValues: [2],
+        random: Random(7),
+      );
+
+      expect(result.length, equals(5));
+      expect(result.toSet().length, equals(5));
+      expect(result.contains(2), isTrue);
+    });
+
+    test('never loses requested range values when max is below min', () {
+      final List<int> result = buildUniqueTileValues(
+        tileCount: 6,
+        minValue: 10,
+        maxValue: 5,
+        requiredValues: [],
+        random: Random(1),
+      );
+
+      expect(result.length, equals(6));
+      expect(result.toSet().length, equals(6));
+      expect(result, containsAll(<int>[10, 11, 12]));
+    });
+
+    test('returns no values for a non-positive tile count', () {
+      expect(
+        buildUniqueTileValues(
+          tileCount: 0,
+          minValue: 0,
+          maxValue: 10,
+          requiredValues: [3],
+          random: Random(1),
+        ),
+        isEmpty,
+      );
+    });
   });
 
   group('MathProblemGenerator', () {
@@ -153,6 +204,71 @@ void main() {
       expect(problem.id, equals(3));
       expect(problem.operation, equals(Operation.complex));
       expect(problem.result, isA<int>());
+    });
+
+    test('subtraction never produces a negative result', () {
+      for (int seed = 0; seed < 200; seed++) {
+        final MathProblem problem = MathProblemGenerator.generateProblem(
+          problemId: 1,
+          gameMode: GameMode.standard,
+          operandMin: 1,
+          operandMax: 10,
+          enabledOperations: const [Operation.subtraction],
+          random: Random(seed),
+        );
+
+        expect(problem.result, isNonNegative, reason: problem.expression);
+        expect(problem.expression, isNot(startsWith('-')));
+      }
+    });
+
+    test('division stays whole-number even for a single-value range', () {
+      final MathProblem problem = MathProblemGenerator.generateProblem(
+        problemId: 1,
+        gameMode: GameMode.standard,
+        operandMin: 7,
+        operandMax: 7,
+        enabledOperations: const [Operation.division],
+        random: Random(3),
+      );
+
+      expect(problem.operation, equals(Operation.division));
+      final List<String> parts = problem.expression.split('/');
+      expect(parts, hasLength(2));
+      expect(int.parse(parts[0]) % int.parse(parts[1]), equals(0));
+      expect(
+        int.parse(parts[0]) ~/ int.parse(parts[1]),
+        equals(problem.result),
+      );
+    });
+
+    test('complex mode does not recurse when only complex is enabled', () {
+      final MathProblem problem = MathProblemGenerator.generateProblem(
+        problemId: 1,
+        gameMode: GameMode.complex,
+        operandMin: 1,
+        operandMax: 8,
+        enabledOperations: const [Operation.complex],
+        random: Random(1),
+      );
+
+      expect(problem.operation, equals(Operation.complex));
+      expect(problem.expression, isNot(contains('?')));
+      expect(problem.expression, isNot(contains('∘')));
+    });
+
+    test('standard mode ignores complex in the enabled list', () {
+      final MathProblem problem = MathProblemGenerator.generateProblem(
+        problemId: 1,
+        gameMode: GameMode.standard,
+        operandMin: 1,
+        operandMax: 8,
+        enabledOperations: const [Operation.complex],
+        random: Random(1),
+      );
+
+      expect(problem.operation, isNot(Operation.complex));
+      expect(problem.expression, isNot(contains('?')));
     });
   });
 }
