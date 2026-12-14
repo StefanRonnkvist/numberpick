@@ -7,10 +7,29 @@ plugins {
 import java.io.FileInputStream
 import java.util.Properties
 
+// Signing values come from android/key.properties, which is deliberately kept
+// out of version control. Absence of the file must not break the build: release
+// then falls back to debug signing so `flutter build` still produces output.
 val keystoreProperties = Properties()
 val keystorePropertiesFile = rootProject.file("key.properties")
-if (keystorePropertiesFile.exists()) {
-    keystoreProperties.load(FileInputStream(keystorePropertiesFile))
+val hasKeystoreProperties = keystorePropertiesFile.exists()
+if (hasKeystoreProperties) {
+    FileInputStream(keystorePropertiesFile).use { keystoreProperties.load(it) }
+}
+
+val requiredSigningKeys =
+    listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
+val isReleaseSigningConfigured =
+    hasKeystoreProperties &&
+        requiredSigningKeys.all { !keystoreProperties.getProperty(it).isNullOrBlank() } &&
+        rootProject.file(keystoreProperties.getProperty("storeFile")).exists()
+
+if (!isReleaseSigningConfigured) {
+    logger.warn(
+        "WARNING: android/key.properties is missing or incomplete, so the release " +
+            "build will be signed with the debug key. Add valid signing details before " +
+            "uploading to Google Play.",
+    )
 }
 
 android {
@@ -19,11 +38,13 @@ android {
     ndkVersion = flutter.ndkVersion
 
     signingConfigs {
-        create("release") {
-            keyAlias = keystoreProperties["keyAlias"] as String
-            keyPassword = keystoreProperties["keyPassword"] as String
-            storeFile = file(keystoreProperties["storeFile"] as String)
-            storePassword = keystoreProperties["storePassword"] as String
+        if (isReleaseSigningConfigured) {
+            create("release") {
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+                storeFile = rootProject.file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+            }
         }
     }
 
@@ -45,7 +66,11 @@ android {
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = if (isReleaseSigningConfigured) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
         }
     }
 }

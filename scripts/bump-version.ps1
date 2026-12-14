@@ -98,9 +98,24 @@ Write-Host "MSIX version: $msixVersion"
 if (-not $NoGit) {
     $gitRoot = git -C $root rev-parse --show-toplevel 2>$null
     if ($LASTEXITCODE -eq 0 -and $gitRoot) {
-        $gitStatus = git -C $root status --short
+        # android/local.properties is git-ignored on purpose, so only stage files
+        # that are actually tracked; otherwise `git add` fails with a path
+        # specifier error and aborts the whole build task.
+        $trackedFiles = @(
+            'pubspec.yaml',
+            'pubspec.lock',
+            'android/local.properties'
+        ) | Where-Object {
+            # git writes to stderr for untracked paths, which must not stop the
+            # script; the exit code alone decides whether the file is tracked.
+            $ErrorActionPreference = 'Continue'
+            git -C $root ls-files --error-unmatch -- $_ 2>$null | Out-Null
+            $LASTEXITCODE -eq 0
+        }
+
+        $gitStatus = git -C $root status --short -- $trackedFiles
         if ($gitStatus) {
-            git -C $root add pubspec.yaml android/local.properties
+            git -C $root add -- $trackedFiles
             if ($LASTEXITCODE -eq 0) {
                 git -C $root commit -m "Bump app version to $major.$minor.$newPatch+$build" --no-verify
             }
