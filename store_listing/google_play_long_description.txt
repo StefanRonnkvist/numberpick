@@ -1,30 +1,31 @@
-Build arithmetic fluency one equation at a time with Number Pick. Solve each problem, then drag its matching number tile onto the equation. Correct answers flash green and bring a fresh problem; incorrect answers flash red so you can try again. Tap an equation to reveal its answer for about two seconds without affecting your score.
+Build arithmetic fluency one equation at a time with Number Pick. Solve each problem, then drag its matching number tile onto the equation. The equation under your tile highlights amber while you drag over it. Correct answers flash green and bring a fresh problem; incorrect answers flash red so you can try again. Tap an equation to reveal its answer (Answer: value) for about two seconds without affecting your score. Each tile has its own color, and equal values always share the same color, so matching tiles are easy to spot.
 
 Choose the math you want to practice:
 - Addition
-- Subtraction
+- Subtraction (never negative)
 - Multiplication
-- Division
+- Division (whole-number answers only)
 - Any combination of the four operations
 - Complex mode for parenthesized expressions that combine operations, with whole-number results and a separate score
 Set the right level of challenge:
 - Set minimum and maximum operand values, from 0 to 999
-- Choose how many equations appear at once; available screen height can limit the number shown
-- Choose how many answer tiles are shown; the board requires at least three tiles per equation and scrolls when needed
+- See the current operand range and the result range of the equations on screen
+- Choose how many equations appear at once, from 1 up to the number that fit the available screen height
+- Choose how many answer tiles are shown; the board requires at least three tiles per equation, allows up to 48, and scrolls when needed
 - Switch between Standard and Complex equations; Complex mode automatically enables all four operations
 - Choose System, Dark, or Light appearance for the current session; this choice is not saved
 Learn at your own pace:
 - Tap an equation to reveal its answer briefly without changing your score
 - See green feedback for correct answers and red feedback for incorrect answers
 - Retry equations after an incorrect answer
-- Get a fresh equation and refreshed answer tile after a correct answer
+- Get a fresh equation, refreshed and re-shuffled answer tiles after a correct answer
 Track progress clearly:
 - Correct, incorrect, and total counts per operation shown
 - Rounded accuracy percentage at a glance
 - Letter grades from 70% accuracy (C), 80% (B), and 90% (A)
-- Separate tracking for Complex mode
+- Separate Complex card whenever Complex mode is on
 - Reset all scores after a confirmation; your settings are kept
-- Confetti when you reach 90% overall accuracy after at least 100 attempts
+- Confetti when you reach 90% overall accuracy after at least 100 total attempts
 Designed for different screens:
 - Responsive phone, tablet, and desktop layouts
 - Scrollable number board when a smaller screen cannot show every tile

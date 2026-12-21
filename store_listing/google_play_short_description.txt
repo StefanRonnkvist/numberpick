@@ -1,1 +1,1 @@
-Drag number tiles to solve equations in a customizable arithmetic practice game.
+Drag number tiles to solve equations in a customizable arithmetic game.

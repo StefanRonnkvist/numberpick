@@ -2,7 +2,9 @@
 
 Number Pick is an arithmetic practice game built around a drag-and-drop loop: solve an equation, find its result among the number tiles, and drag that tile onto the equation. Correct answers replace the problem, so you can keep practicing without restarting a round. Practice addition, subtraction, multiplication, division, or multi-operation expressions.
 
-Current app version: `0.1.65+66` (from `pubspec.yaml`).
+Current app version: `0.1.77+78` (from `pubspec.yaml`).
+
+App package ID: `com.stefanronnkvist.paid.mathsimple`.
 
 ## Highlights
 - Practice one or more standard operations, or switch to Complex mode for parenthesized expressions.
@@ -30,14 +32,14 @@ Players with no recorded attempts initially see Help. The layout adapts to phone
 
 ## Practice settings
 
-- Set the minimum and maximum operand values (from 0 to 999).
-- Choose the number of displayed equations and number tiles. The tile count is at least three per equation and can be set up to 48.
-- Enable one or more standard operations; at least one operation must remain enabled. Enabling Complex automatically selects all four operations for its expressions.
-- Switch between Standard and Complex practice. Standard equations use one operation; Complex equations combine operations in parenthesized expressions.
+- Set the minimum and maximum operand values (from 0 to 999). Setting also displays the result range of the equations currently on screen.
+- Choose the number of displayed equations (1 up to the number that fit the available screen height) and number tiles (at least three per equation, up to 48).
+- Enable one or more standard operations; at least one operation must remain enabled, and trying to clear the last one shows a reminder. Enabling Complex automatically selects all four operations for its expressions.
+- Switch between Standard and Complex practice. Standard equations use one operation; Complex equations combine operations in parenthesized expressions. Subtraction never produces a negative result, and division always uses whole-number answers.
 - Choose System, Dark, or Light appearance. This choice lasts for the current app session and is not persisted.
 - Reset score counters after confirming. Resetting scores keeps your practice settings.
 
-The equation count is limited by available screen height, so fewer equations may be shown than the selected count when space is tight.
+The equation count is limited by available screen height, so fewer equations may be shown than the selected count when space is tight. The app keeps a pool of 12 generated problems; when a correct answer replaces a problem, the answer tiles are refreshed and re-shuffled.
 
 ## Scores and saved data
 
@@ -64,7 +66,8 @@ On startup, the app also makes one best-effort, non-blocking report to `https://
 
 The Dart source is kept to a small feature-oriented tree; platform-specific Flutter folders remain for builds, and network requests stay in the contact, submissions, and uploader flows:
 
-- `lib/app`: application shell (`app.dart`) and splash transition (`splash_screen.dart`); app-wide theme selection is owned by the shell and passed to the game page.
+- `lib/app`: application shell (`app.dart`), app metadata and package-name fallback (`app_metadata.dart`), and splash transition (`splash_screen.dart`); app-wide theme selection is owned by the shell and passed to the game page.
+- `lib/services/app_data_reporter.dart`: best-effort startup metadata report.
 - `lib/features/game`:
   - `domain/`: pure arithmetic generator and evaluation engine (`math_engine.dart`), data models (`models.dart`), and operations (`operation.dart`).
   - `data/`: local persistence (`score_storage.dart`) and explicit CSV upload of saved app data (`app_data_uploader.dart`).
@@ -80,7 +83,7 @@ The Dart source is kept to a small feature-oriented tree; platform-specific Flut
 - `lib/contact`: feedback form (`contact_page.dart`) and submissions CSV table viewer (`submissions_csv_page.dart`).
 - `store_listing/`: Google Play store short and long descriptions (`store_listing/google_play_short_description.txt` and `store_listing/google_play_long_description.txt`).
 - `scripts/`: release automation, doc consistency audit (`scripts/audit-docs.ps1`), and version management (`scripts/bump-version.ps1`).
-- `test/`: unit and widget test suite covering the math engine and settings panel.
+- `test/`: unit and widget test suite covering the math engine, settings panel, and app data reporting.
 
 ## Tech stack
 
@@ -93,7 +96,7 @@ The Dart source is kept to a small feature-oriented tree; platform-specific Flut
 
 ## Supported targets
 
-The configured release tasks build Android APK/AAB, Web, and Windows (MSIX) artifacts. Other Flutter platform folders may be present, but are not part of the configured release task chain.
+The configured release tasks build Android APK/AAB, Web, and Windows (MSIX) artifacts. Other Flutter platform folders may be present, but are not part of the configured release task chain. The Android application ID is `com.stefanronnkvist.paid.mathsimple`.
 
 ## Getting started
 
