@@ -19,10 +19,15 @@ if (hasKeystoreProperties) {
 
 val requiredSigningKeys =
     listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
+// storeFile may be an absolute path (e.g. C:\\Users\\...\\release-keystore.jks);
+// Gradle can send backslashes inside `C:` paths on some JDKs, so normalise them.
+val releaseStoreFile = keystoreProperties.getProperty("storeFile")
+    ?.replace('\\', '/')
+    ?.let { rootProject.file(it) }
 val isReleaseSigningConfigured =
     hasKeystoreProperties &&
         requiredSigningKeys.all { !keystoreProperties.getProperty(it).isNullOrBlank() } &&
-        rootProject.file(keystoreProperties.getProperty("storeFile")).exists()
+        releaseStoreFile?.exists() == true
 
 if (!isReleaseSigningConfigured) {
     logger.warn(
@@ -33,7 +38,7 @@ if (!isReleaseSigningConfigured) {
 }
 
 android {
-    namespace = "com.stefanronnkvist.paid.numberpick"
+    namespace = "com.stefanronnkvist.paid.mathsimple"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -42,7 +47,7 @@ android {
             create("release") {
                 keyAlias = keystoreProperties.getProperty("keyAlias")
                 keyPassword = keystoreProperties.getProperty("keyPassword")
-                storeFile = rootProject.file(keystoreProperties.getProperty("storeFile"))
+                storeFile = releaseStoreFile
                 storePassword = keystoreProperties.getProperty("storePassword")
             }
         }
@@ -55,7 +60,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.stefanronnkvist.paid.numberpick"
+        applicationId = "com.stefanronnkvist.paid.mathsimple"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

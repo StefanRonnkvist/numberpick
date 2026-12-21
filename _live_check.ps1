@@ -21,7 +21,7 @@ try {
 $payload = @{
     developer = 'Stefan Ronnkvist'
     appName = 'Number Pick'
-    packageName = 'com.stefanronnkvist.paid.numberpick'
+    packageName = 'com.stefanronnkvist.paid.mathsimple'
     buildDate = (Get-Date).ToString('yyyy-MM-dd')
 }
 try {
@@ -51,7 +51,7 @@ try {
     Show-Response 'POST invalid' $null $_
 }
 
-$json = '{"developer":"Stefan Ronnkvist","appName":"Number Pick","packageName":"com.stefanronnkvist.paid.numberpick","buildDate":"2000-01-01"}'
+$json = '{"developer":"Stefan Ronnkvist","appName":"Number Pick","packageName":"com.stefanronnkvist.paid.mathsimple","buildDate":"2000-01-01"}'
 try {
     $post = Invoke-WebRequest -Uri $endpoint -Method Post -Body $json -ContentType 'application/json' -TimeoutSec 30 -UseBasicParsing
     Show-Response 'POST json' $post $null

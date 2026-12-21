@@ -2,7 +2,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 /// Display name and fallback app id used for startup reporting.
 const String appName = 'Number Pick';
-const String appPackageName = 'com.stefanronnkvist.paid.numberpick';
+const String appPackageName = 'com.stefanronnkvist.paid.mathsimple';
 
 /// Resolves the stable reverse-DNS package id.
 String resolveFullPackageName(String candidate) {
