@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:numberpick/features/game/domain/operation.dart';
+import 'package:numberpick/game/operation.dart';
 
-export 'package:numberpick/features/game/domain/operation.dart';
+export 'package:numberpick/game/operation.dart';
 
 /// An equation shown to the player and its expected integer answer.
 class MathProblem {

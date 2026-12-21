@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:numberpick/features/game/data/app_data_uploader.dart';
+import 'package:numberpick/support/app_data_uploader.dart';
 
 /// Offers an explicit, confirmed upload of locally saved app data.
 class AppDataUploadPanel extends StatefulWidget {

@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:numberpick/features/game/presentation/number_pick_page.dart';
-import 'package:numberpick/features/game/presentation/widgets/game_settings_panel.dart';
+import 'package:numberpick/game/number_pick_page.dart';
+import 'package:numberpick/game/widgets/game_settings_panel.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _PageHost extends StatefulWidget {

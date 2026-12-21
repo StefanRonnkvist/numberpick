@@ -2,7 +2,7 @@
 
 Number Pick is an arithmetic practice game built around a drag-and-drop loop: solve an equation, find its result among the number tiles, and drag that tile onto the equation. Correct answers replace the problem, so you can keep practicing without restarting a round. Practice addition, subtraction, multiplication, division, or multi-operation expressions.
 
-Current app version: `0.1.77+78` (from `pubspec.yaml`).
+Current app version: `0.1.79+80` (from `pubspec.yaml`).
 
 App package ID: `com.stefanronnkvist.paid.mathsimple`.
 
@@ -64,26 +64,30 @@ On startup, the app also makes one best-effort, non-blocking report to `https://
 
 ## Project layout and architecture
 
-The Dart source is kept to a small feature-oriented tree; platform-specific Flutter folders remain for builds, and network requests stay in the contact, submissions, and uploader flows:
+The Dart source is kept to a small, flat tree; platform-specific Flutter folders remain for builds, and network requests stay in the contact, submissions, uploader, and startup reporter modules:
 
-- `lib/app`: application shell (`app.dart`), app metadata and package-name fallback (`app_metadata.dart`), and splash transition (`splash_screen.dart`); app-wide theme selection is owned by the shell and passed to the game page.
-- `lib/services/app_data_reporter.dart`: best-effort startup metadata report.
-- `lib/features/game`:
-  - `domain/`: pure arithmetic generator and evaluation engine (`math_engine.dart`), data models (`models.dart`), and operations (`operation.dart`).
-  - `data/`: local persistence (`score_storage.dart`) and explicit CSV upload of saved app data (`app_data_uploader.dart`).
-  - `presentation/`: game page coordinator (`number_pick_page.dart`) and modular UI components:
-    - `widgets/game_settings_panel.dart`: practice configuration sliders, operation checkboxes, and theme controls.
-    - `widgets/score_board.dart`: responsive score cards and grade calculation.
-    - `widgets/number_tiles_board.dart`: draggable tile grid with auto-layout and responsive scrolling.
-    - `widgets/help_tab.dart`: dedicated help and guidance view.
-    - `widgets/app_data_upload_panel.dart`: confirmed, user-initiated upload flow for saved app data.
-    - `widgets/cannon_confetti.dart`: celebratory particle burst painter for the 90% accuracy milestone.
-    - `widgets/shrinking_tab.dart`: adaptive navigation tabs designed for compact screens.
-    - `widgets/speech_bubble.dart`: answer reveal tooltip custom painter.
-- `lib/contact`: feedback form (`contact_page.dart`) and submissions CSV table viewer (`submissions_csv_page.dart`).
+- `lib/main.dart`: entry point; posts the startup metadata report and starts the app.
+- `lib/app.dart`: application shell; owns theme selection and the splash-to-game transition.
+- `lib/app_metadata.dart`: app name, package-name fallback, and build date.
+- `lib/splash_screen.dart`: startup animation.
+- `lib/game/`: gameplay code (logic and UI together):
+  - `number_pick_page.dart`: coordinates problems, drag-and-drop answers, scoring, settings, tabs, and responsive layouts.
+  - `math_engine.dart`, `models.dart`, `operation.dart`: arithmetic problem generation, complex expressions, and data models.
+  - `score_storage.dart`: local persistence of scores and practice settings (`SharedPreferences`).
+  - `widgets/game_settings_panel.dart`: practice sliders, operation checkboxes, theme, and reset.
+  - `widgets/score_board.dart`: responsive score cards and grades.
+  - `widgets/number_tiles_board.dart`: draggable tile grid with responsive layout and scrolling.
+  - `widgets/help_tab.dart`: in-app Help and guidance view.
+  - `widgets/cannon_confetti.dart`: particle burst for the 90% accuracy milestone.
+  - `widgets/shrinking_tab.dart`, `widgets/speech_bubble.dart`: compact tab labels and the answer-reveal bubble.
+- `lib/support/`: optional network and support features:
+  - `app_data_reporter.dart`: best-effort startup metadata report.
+  - `contact_page.dart`: contact form posting user input and runtime diagnostics.
+  - `submissions_csv_page.dart`: submissions CSV viewer filtered by package name.
+  - `app_data_upload_panel.dart`, `app_data_uploader.dart`: confirmed CSV upload of saved app data.
 - `store_listing/`: Google Play store short and long descriptions (`store_listing/google_play_short_description.txt` and `store_listing/google_play_long_description.txt`).
 - `scripts/`: release automation, doc consistency audit (`scripts/audit-docs.ps1`), and version management (`scripts/bump-version.ps1`).
-- `test/`: unit and widget test suite covering the math engine, settings panel, and app data reporting.
+- `test/`: unit and widget tests covering the math engine, settings panel, and app data reporting.
 
 ## Tech stack
 

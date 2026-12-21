@@ -2,22 +2,22 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:numberpick/contact/contact_page.dart';
-import 'package:numberpick/contact/submissions_csv_page.dart';
-import 'package:numberpick/features/game/data/score_storage.dart';
-import 'package:numberpick/features/game/domain/math_engine.dart';
-import 'package:numberpick/features/game/presentation/widgets/app_data_upload_panel.dart';
-import 'package:numberpick/features/game/presentation/widgets/cannon_confetti.dart';
-import 'package:numberpick/features/game/presentation/widgets/game_settings_panel.dart';
-import 'package:numberpick/features/game/presentation/widgets/help_tab.dart';
-import 'package:numberpick/features/game/presentation/widgets/number_tiles_board.dart';
-import 'package:numberpick/features/game/presentation/widgets/score_board.dart';
-import 'package:numberpick/features/game/presentation/widgets/shrinking_tab.dart';
-import 'package:numberpick/features/game/presentation/widgets/speech_bubble.dart';
+import 'package:numberpick/support/contact_page.dart';
+import 'package:numberpick/support/submissions_csv_page.dart';
+import 'package:numberpick/game/score_storage.dart';
+import 'package:numberpick/game/math_engine.dart';
+import 'package:numberpick/support/app_data_upload_panel.dart';
+import 'package:numberpick/game/widgets/cannon_confetti.dart';
+import 'package:numberpick/game/widgets/game_settings_panel.dart';
+import 'package:numberpick/game/widgets/help_tab.dart';
+import 'package:numberpick/game/widgets/number_tiles_board.dart';
+import 'package:numberpick/game/widgets/score_board.dart';
+import 'package:numberpick/game/widgets/shrinking_tab.dart';
+import 'package:numberpick/game/widgets/speech_bubble.dart';
 
-export 'package:numberpick/features/game/domain/math_engine.dart';
-export 'package:numberpick/features/game/presentation/widgets/help_tab.dart';
-export 'package:numberpick/features/game/presentation/widgets/shrinking_tab.dart';
+export 'package:numberpick/game/math_engine.dart';
+export 'package:numberpick/game/widgets/help_tab.dart';
+export 'package:numberpick/game/widgets/shrinking_tab.dart';
 
 enum _EquationFeedback { correct, incorrect }
 

@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:numberpick/app/splash_screen.dart';
-import 'package:numberpick/features/game/presentation/number_pick_page.dart';
+import 'package:numberpick/splash_screen.dart';
+import 'package:numberpick/game/number_pick_page.dart';
 
 /// Owns app-wide theme selection and the splash-to-game transition.
 class MainApp extends StatefulWidget {

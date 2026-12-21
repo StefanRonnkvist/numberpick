@@ -5,7 +5,7 @@ param(
 # Audits Number Pick's user-facing documentation against the app it describes:
 #   store_listing/google_play_short_description.txt
 #   store_listing/google_play_long_description.txt
-#   lib/features/game/presentation/number_pick_page.dart (the in-app Help tab)
+#   lib/game/number_pick_page.dart (the app shell) and lib/game/widgets/help_tab.dart (the in-app Help tab)
 #   README.md
 #
 # The facts are read out of the source so the docs can never quietly drift from
@@ -32,7 +32,7 @@ $pubspecPath = Get-RequiredFile 'pubspec.yaml'
 $readmePath = Get-RequiredFile 'README.md'
 $shortPath = Get-RequiredFile 'store_listing/google_play_short_description.txt'
 $fullPath = Get-RequiredFile 'store_listing/google_play_long_description.txt'
-$helpPath = Get-RequiredFile 'lib/features/game/presentation/number_pick_page.dart'
+$helpPath = Get-RequiredFile 'lib/game/number_pick_page.dart'
 
 $pubspec = Get-Content -Path $pubspecPath -Raw
 $readme = Get-Content -Path $readmePath -Raw
@@ -66,7 +66,7 @@ $tabBlock = [regex]::Match(
     [System.Text.RegularExpressions.RegexOptions]::Singleline
 )
 if (-not $tabBlock.Success) {
-    throw 'Could not read the top-level navigation tabs from number_pick_page.dart'
+    throw 'Could not read the top-level navigation tabs from lib/game/number_pick_page.dart'
 }
 $appTabs = [regex]::Matches($tabBlock.Groups['tabs'].Value, "(?:Tab\(text:\s*|text:\s*)'(?<label>[^']+)'") |
     ForEach-Object { $_.Groups['label'].Value }
@@ -111,7 +111,7 @@ Add-Check -name 'README documents Information tabs' -passed ($missingInformation
 
 # --- 4. The Help tab covers every navigation tab -----------------------------
 
-$helpTabWidgetPath = Join-Path $root 'lib/features/game/presentation/widgets/help_tab.dart'
+$helpTabWidgetPath = Join-Path $root 'lib/game/widgets/help_tab.dart'
 $helpSource = $help
 if (Test-Path $helpTabWidgetPath) {
     $helpSource = (Get-Content -Path $helpTabWidgetPath -Raw) + "`n" + $help

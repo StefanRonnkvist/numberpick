@@ -79,7 +79,7 @@ to the user and never block startup.
    Flutter/Dart: `package:http` (already a dependency in sibling apps). Other
    stacks: any HTTP client. Do not add a new heavy dependency just for this.
 
-3. **Create one small module** (e.g. `lib/services/app_data_reporter.dart`) that:
+3. **Create one small module** (e.g. `lib/support/app_data_reporter.dart`) that:
    - holds the endpoint URL as a constant;
    - builds the four-field payload from the app metadata;
    - POSTs form-urlencoded with a **10 second timeout**;
