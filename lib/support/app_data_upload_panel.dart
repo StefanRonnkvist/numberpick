@@ -18,8 +18,9 @@ class _AppDataUploadPanelState extends State<AppDataUploadPanel> {
       builder: (BuildContext context) => AlertDialog(
         title: const Text('Upload app data?'),
         content: const Text(
-          'Your locally saved scores and practice settings will be sent as CSV '
-          'to stefanronnkvisdt.com. Continue only if you agree to share this data.',
+          'Your saved scores, practice settings, and app identity will be sent '
+          'as CSV to stefanronnkvist.com/appdata.csv. Continue only if you agree '
+          'to share this data.',
         ),
         actions: <Widget>[
           TextButton(

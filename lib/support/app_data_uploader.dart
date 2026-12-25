@@ -3,20 +3,64 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
-final Uri _appDataUploadUri = Uri(
-  scheme: 'https',
-  host: 'stefanronnkvisdt.com',
-  path: '/appdata.csv',
-);
+import '../app/app_metadata.dart';
 
-/// Uploads the app's persisted SharedPreferences data as CSV.
+/// Endpoint that receives this app's persisted SharedPreferences CSV.
+final Uri appDataCsvUri = Uri.parse('https://stefanronnkvist.com/appdata.csv');
+
+/// Uploads the current app data (all persisted SharedPreferences values) to
+/// [appDataCsvUri] as a CSV document.
 ///
-/// This function is intentionally explicit: call it only when an upload is
-/// wanted, since it sends the device's saved game scores and settings.
-Future<http.Response> uploadCurrentAppData() async {
+/// The CSV carries a `Continue` header row followed by the app identity
+/// (`appName`, `packageName`, `developer`, `appVersion`) and every saved
+/// preference as `key,type,value`. The upload is explicit: call it only when
+/// the user has chosen to upload, since it sends the device's saved scores and
+/// settings.
+///
+/// Returns the HTTP response on success and throws [http.ClientException] on
+/// a non-2xx status.
+Future<http.Response> uploadCurrentAppData({http.Client? client}) async {
   final SharedPreferences preferences = await SharedPreferences.getInstance();
+  final String csv = await buildAppDataCsv(preferences);
+
+  final http.Client httpClient = client ?? http.Client();
+  try {
+    final http.Response response = await httpClient
+        .post(
+          appDataCsvUri,
+          headers: const <String, String>{
+            'Content-Type': 'text/csv; charset=UTF-8',
+            'Accept': 'text/plain, application/json, */*',
+          },
+          body: utf8.encode(csv),
+        )
+        .timeout(const Duration(seconds: 20));
+
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw http.ClientException(
+        'App data upload failed with status ${response.statusCode}.',
+        appDataCsvUri,
+      );
+    }
+
+    return response;
+  } finally {
+    if (client == null) {
+      httpClient.close();
+    }
+  }
+}
+
+/// Builds the CSV document uploaded by [uploadCurrentAppData].
+Future<String> buildAppDataCsv(SharedPreferences preferences) async {
   final List<String> keys = preferences.getKeys().toList()..sort();
-  final StringBuffer csv = StringBuffer('key,type,value\r\n');
+  final StringBuffer csv = StringBuffer('Continue\r\n');
+  csv
+    ..write('appName,${_escapeCsvField(appName)}\r\n')
+    ..write('packageName,${_escapeCsvField(appPackageName)}\r\n')
+    ..write('developer,${_escapeCsvField(appDeveloperName)}\r\n')
+    ..write('appVersion,${_escapeCsvField(appVersion)}\r\n')
+    ..write('key,type,value\r\n');
 
   for (final String key in keys) {
     final Object? value = preferences.get(key);
@@ -43,25 +87,7 @@ Future<http.Response> uploadCurrentAppData() async {
       ..write('\r\n');
   }
 
-  final http.Response response = await http
-      .post(
-        _appDataUploadUri,
-        headers: const <String, String>{
-          'Content-Type': 'text/csv; charset=UTF-8',
-          'Accept': 'text/plain, application/json, */*',
-        },
-        body: utf8.encode(csv.toString()),
-      )
-      .timeout(const Duration(seconds: 20));
-
-  if (response.statusCode < 200 || response.statusCode >= 300) {
-    throw http.ClientException(
-      'App data upload failed with status ${response.statusCode}.',
-      _appDataUploadUri,
-    );
-  }
-
-  return response;
+  return csv.toString();
 }
 
 String _escapeCsvField(String value) {

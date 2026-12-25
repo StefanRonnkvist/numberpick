@@ -58,6 +58,27 @@ if (-not $msixUpdated) {
 
 Set-Content -Path $pubspecPath -Value ($lines -join [Environment]::NewLine)
 
+# Keep the Dart appVersion constant in step with pubspec.yaml so the privacy
+# policy tile and startup report can never show a stale version.
+$metadataPath = Join-Path $root 'lib/app_metadata.dart'
+if (Test-Path $metadataPath) {
+    $metadataLines = Get-Content -Path $metadataPath
+    $appVersionUpdated = $false
+
+    for ($i = 0; $i -lt $metadataLines.Count; $i++) {
+        if ($metadataLines[$i] -match "^(const String appVersion = ')[^']*(';)") {
+            $metadataLines[$i] = "$($Matches[1])$newVersion$($Matches[2])"
+            $appVersionUpdated = $true
+        }
+    }
+
+    if (-not $appVersionUpdated) {
+        throw "Could not find const String appVersion in lib/app_metadata.dart"
+    }
+
+    Set-Content -Path $metadataPath -Value ($metadataLines -join [Environment]::NewLine)
+}
+
 $androidPropsPath = Join-Path $root 'android/local.properties'
 if (Test-Path $androidPropsPath) {
     $androidLines = Get-Content -Path $androidPropsPath
@@ -91,6 +112,7 @@ $androidVersionCode = $build
 $msixVersion = "$major.$minor.$newPatch.0"
 
 Write-Host "Flutter version: $androidVersionName+$androidVersionCode"
+Write-Host "app_metadata.dart appVersion: $newVersion"
 Write-Host "Android versionName: $androidVersionName"
 Write-Host "Android versionCode: $androidVersionCode"
 Write-Host "MSIX version: $msixVersion"
@@ -104,7 +126,8 @@ if (-not $NoGit) {
         $trackedFiles = @(
             'pubspec.yaml',
             'pubspec.lock',
-            'android/local.properties'
+            'android/local.properties',
+            'lib/app_metadata.dart'
         ) | Where-Object {
             # git writes to stderr for untracked paths, which must not stop the
             # script; the exit code alone decides whether the file is tracked.

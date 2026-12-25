@@ -2,7 +2,7 @@
 
 Number Pick is an arithmetic practice game built around a drag-and-drop loop: solve an equation, find its result among the number tiles, and drag that tile onto the equation. Correct answers replace the problem, so you can keep practicing without restarting a round. Practice addition, subtraction, multiplication, division, or multi-operation expressions.
 
-Current app version: `0.1.79+80` (from `pubspec.yaml`).
+Current app version: `0.1.80+81` (from `pubspec.yaml`).
 
 App package ID: `com.stefanronnkvist.paid.mathsimple`.
 
@@ -27,6 +27,7 @@ The app has four main sections:
 - **Setting** — choose operations, mode, operand range, equation/tile counts, theme, and score reset.
 - **Help** — learn the controls, modes, scoring, and support options.
 - **Information** — contact support, view submissions, or explicitly upload saved app data after confirmation.
+- **Privacy Policy** — opens a full-screen privacy policy page above the app without changing the current tab.
 
 Players with no recorded attempts initially see Help. The layout adapts to phone, tablet, and desktop widths; the tile board scrolls when needed.
 
@@ -52,11 +53,11 @@ The equation count is limited by available screen height, so fewer equations may
 
 ## Help, contact, and submissions
 
-The in-app **Help** section explains controls, practice settings, scores, sections, and support. **Information** contains three tabs:
+The in-app **Help** section explains controls, practice settings, scores, sections, and support. A **Privacy Policy** button sits in the AppBar on phones and in the side navigation on tablet and desktop. Tapping it opens a full-screen policy page (built from `privacyPolicySections` in `lib/game/widgets/privacy_policy_tab.dart`) without changing the selected tab. The page shows the app name, developer, app version, and today's date as "Date updated". **Information** contains three tabs:
 
 - **Contact** sends the name, return email, and question you enter to the configured support service. The request also includes detected app version and build, package name, platform, screen orientation, and layout size category.
 - **Submissions** downloads the submissions CSV and displays only rows matching this app's package name.
-- **Upload Data** sends a CSV snapshot of this device's saved SharedPreferences values (including scores and practice settings) to `https://stefanronnkvisdt.com/appdata.csv`, but only after you explicitly choose Upload Data and confirm.
+- **Upload Data** sends a CSV copy of this device's saved SharedPreferences values (scores and practice settings), with a `Continue` header row and the app name, package name, developer, and version, to `https://stefanronnkvist.com/appdata.csv`, but only after you explicitly choose Upload Data and confirm.
 
 Gameplay works offline. Contacting support, loading submissions, and uploading data require an internet connection. Contact details and diagnostic metadata are sent only when you submit the contact form; saved app data is sent only after the separate upload confirmation.
 
@@ -64,16 +65,19 @@ On startup, the app also makes one best-effort, non-blocking report to `https://
 
 ## Project layout and architecture
 
-The Dart source is kept to a small, flat tree; platform-specific Flutter folders remain for builds, and network requests stay in the contact, submissions, uploader, and startup reporter modules:
+The Dart source is organized by responsibility: app shell, game, support features, and their widgets. Platform-specific Flutter folders remain for builds, and network requests live only in `lib/support/`:
 
 - `lib/main.dart`: entry point; posts the startup metadata report and starts the app.
-- `lib/app.dart`: application shell; owns theme selection and the splash-to-game transition.
-- `lib/app_metadata.dart`: app name, package-name fallback, and build date.
-- `lib/splash_screen.dart`: startup animation.
+- `lib/app/`: app shell and shared identity:
+  - `app.dart`: application shell; owns theme selection and the splash-to-game transition.
+  - `app_metadata.dart`: app name, developer, package-name fallback, app version, and build date.
+  - `splash_screen.dart`: startup animation.
 - `lib/game/`: gameplay code (logic and UI together):
   - `number_pick_page.dart`: coordinates problems, drag-and-drop answers, scoring, settings, tabs, and responsive layouts.
   - `math_engine.dart`, `models.dart`, `operation.dart`: arithmetic problem generation, complex expressions, and data models.
   - `score_storage.dart`: local persistence of scores and practice settings (`SharedPreferences`).
+  - `widgets/app_tab_scaffold.dart`: shared phone/tablet/desktop AppBar, tab bar, and navigation rail definitions, including the Privacy Policy action.
+  - `widgets/privacy_policy_tab.dart`: in-app privacy policy content and full-screen policy page.
   - `widgets/game_settings_panel.dart`: practice sliders, operation checkboxes, theme, and reset.
   - `widgets/score_board.dart`: responsive score cards and grades.
   - `widgets/number_tiles_board.dart`: draggable tile grid with responsive layout and scrolling.
@@ -84,10 +88,10 @@ The Dart source is kept to a small, flat tree; platform-specific Flutter folders
   - `app_data_reporter.dart`: best-effort startup metadata report.
   - `contact_page.dart`: contact form posting user input and runtime diagnostics.
   - `submissions_csv_page.dart`: submissions CSV viewer filtered by package name.
-  - `app_data_upload_panel.dart`, `app_data_uploader.dart`: confirmed CSV upload of saved app data.
+  - `app_data_upload_panel.dart`, `app_data_uploader.dart`: confirmed CSV upload of saved app data (`uploadCurrentAppData` / `buildAppDataCsv`).
 - `store_listing/`: Google Play store short and long descriptions (`store_listing/google_play_short_description.txt` and `store_listing/google_play_long_description.txt`).
 - `scripts/`: release automation, doc consistency audit (`scripts/audit-docs.ps1`), and version management (`scripts/bump-version.ps1`).
-- `test/`: unit and widget tests covering the math engine, settings panel, and app data reporting.
+- `test/`: unit and widget tests covering the math engine, settings panel, app data reporting and upload, and the privacy policy button.
 
 ## Tech stack
 

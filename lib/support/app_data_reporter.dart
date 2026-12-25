@@ -1,13 +1,13 @@
 import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
 
-import '../app_metadata.dart';
+import '../app/app_metadata.dart';
 
 /// Endpoint that receives this app's build metadata.
 const String appDataEndpoint = 'https://stefanronnkvist.com/appdata.php';
 
 /// Developer name reported with every build.
-const String appDeveloper = 'Stefan Ronnkvist';
+const String appDeveloper = appDeveloperName;
 
 /// Posts the app identity at startup.
 ///

@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:numberpick/app.dart';
+import 'package:numberpick/app/app.dart';
 import 'package:numberpick/support/app_data_reporter.dart';
 
 /// Starts the Number Pick application.

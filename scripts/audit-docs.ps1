@@ -5,7 +5,7 @@ param(
 # Audits Number Pick's user-facing documentation against the app it describes:
 #   store_listing/google_play_short_description.txt
 #   store_listing/google_play_long_description.txt
-#   lib/game/number_pick_page.dart (the app shell) and lib/game/widgets/help_tab.dart (the in-app Help tab)
+#   lib/game/widgets/app_tab_scaffold.dart (the app shell's tabs) and lib/game/widgets/help_tab.dart (the in-app Help tab)
 #   README.md
 #
 # The facts are read out of the source so the docs can never quietly drift from
@@ -32,7 +32,7 @@ $pubspecPath = Get-RequiredFile 'pubspec.yaml'
 $readmePath = Get-RequiredFile 'README.md'
 $shortPath = Get-RequiredFile 'store_listing/google_play_short_description.txt'
 $fullPath = Get-RequiredFile 'store_listing/google_play_long_description.txt'
-$helpPath = Get-RequiredFile 'lib/game/number_pick_page.dart'
+$helpPath = Get-RequiredFile 'lib/game/widgets/app_tab_scaffold.dart'
 
 $pubspec = Get-Content -Path $pubspecPath -Raw
 $readme = Get-Content -Path $readmePath -Raw
@@ -59,17 +59,23 @@ if ($pubspec -match '(?m)^version:\s*([0-9]+\.[0-9]+\.[0-9]+\+[0-9]+)\s*$') {
     throw 'Could not read the version from pubspec.yaml'
 }
 
-# Read the top-level phone navigation tabs from Number Pick's app shell.
-$tabBlock = [regex]::Match(
+# Read the top-level navigation tabs from the shared app shell tab definitions.
+# Items without an `index:` are actions (Privacy Policy), not tabs.
+$tabItems = [regex]::Matches(
     $help,
-    "TabBar\(.*?tabs:\s*const\s*\[(?<tabs>.*?)\]\s*,?\s*\)",
+    'AppTabItem\((?<body>[^)]*)\)',
     [System.Text.RegularExpressions.RegexOptions]::Singleline
 )
-if (-not $tabBlock.Success) {
-    throw 'Could not read the top-level navigation tabs from lib/game/number_pick_page.dart'
+$appTabs = @()
+foreach ($item in $tabItems) {
+    $body = $item.Groups['body'].Value
+    if ($body -notmatch '\bindex\s*:') { continue }
+    $label = [regex]::Match($body, "label:\s*'(?<label>[^']+)'")
+    if ($label.Success) { $appTabs += $label.Groups['label'].Value }
 }
-$appTabs = [regex]::Matches($tabBlock.Groups['tabs'].Value, "(?:Tab\(text:\s*|text:\s*)'(?<label>[^']+)'") |
-    ForEach-Object { $_.Groups['label'].Value }
+if ($appTabs.Count -eq 0) {
+    throw 'Could not read the top-level navigation tabs from lib/game/widgets/app_tab_scaffold.dart'
+}
 $appSubTabs = @()
 
 # --- 1. Every navigation tab is documented in the README ---------------------

@@ -12,8 +12,8 @@ import 'package:numberpick/game/widgets/game_settings_panel.dart';
 import 'package:numberpick/game/widgets/help_tab.dart';
 import 'package:numberpick/game/widgets/number_tiles_board.dart';
 import 'package:numberpick/game/widgets/score_board.dart';
-import 'package:numberpick/game/widgets/shrinking_tab.dart';
 import 'package:numberpick/game/widgets/speech_bubble.dart';
+import 'package:numberpick/game/widgets/app_tab_scaffold.dart';
 
 export 'package:numberpick/game/math_engine.dart';
 export 'package:numberpick/game/widgets/help_tab.dart';
@@ -40,6 +40,7 @@ class _NumberPickPageState extends State<NumberPickPage>
     with TickerProviderStateMixin {
   static const int _gameTabIndex = 0;
   static const int _helpTabIndex = 2;
+  static const int _tabCount = 4;
   static const int _problemCount = 12;
   static const int _minimumEquationDisplayCount = 1;
   static const int _defaultSquaresPerEquation = 3;
@@ -139,7 +140,7 @@ class _NumberPickPageState extends State<NumberPickPage>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 4, vsync: this);
+    _tabController = TabController(length: _tabCount, vsync: this);
     _confettiController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 2500),
@@ -762,9 +763,9 @@ class _NumberPickPageState extends State<NumberPickPage>
     return LayoutBuilder(
       builder: (context, constraints) {
         if (constraints.maxWidth >= 1100) {
-          return _buildDesktopLayout();
+          return _buildWideLayout();
         } else if (constraints.maxWidth >= 600) {
-          return _buildTabletLayout();
+          return _buildWideLayout();
         }
         return _buildPhoneLayout();
       },
@@ -775,42 +776,9 @@ class _NumberPickPageState extends State<NumberPickPage>
   Widget _buildPhoneLayout() {
     return Scaffold(
       backgroundColor: const Color(0xFF101216),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFF1A1F29),
-        foregroundColor: Colors.white,
-        title: const Text('Number Pick'),
-        bottom: TabBar(
-          controller: _tabController,
-          // Four icon-and-label tabs do not fit on phone widths, so let each
-          // label shrink instead of being clipped by its tab.
-          labelPadding: const EdgeInsets.symmetric(horizontal: 2),
-          tabs: const [
-            Tab(
-              child: ShrinkingTabContent(
-                text: 'Game',
-                icon: Icons.sports_esports_outlined,
-              ),
-            ),
-            Tab(
-              child: ShrinkingTabContent(
-                text: 'Setting',
-                icon: Icons.settings_outlined,
-              ),
-            ),
-            Tab(
-              child: ShrinkingTabContent(
-                text: 'Help',
-                icon: Icons.help_outline,
-              ),
-            ),
-            Tab(
-              child: ShrinkingTabContent(
-                text: 'Information',
-                icon: Icons.info_outline,
-              ),
-            ),
-          ],
-        ),
+      appBar: buildPhoneAppBar(
+        controller: _tabController,
+        onPrivacyPolicyPressed: () => openPrivacyPolicy(context),
       ),
       body: TabBarView(
         controller: _tabController,
@@ -824,18 +792,18 @@ class _NumberPickPageState extends State<NumberPickPage>
     );
   }
 
-  // Tablet layout: AppBar + NavigationRail + single content pane
-  Widget _buildTabletLayout() {
+  // Tablet and desktop layout: AppBar + NavigationRail + single content pane
+  Widget _buildWideLayout() {
     return Scaffold(
       backgroundColor: const Color(0xFF101216),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFF1A1F29),
-        foregroundColor: Colors.white,
-        title: const Text('Number Pick'),
-      ),
+      appBar: buildWideAppBar(),
       body: Row(
         children: [
-          _buildNavigationRail(),
+          buildNavigationRail(
+            selectedIndex: _tabController.index,
+            onPrivacyPolicyPressed: () => openPrivacyPolicy(context),
+            onTabSelected: _onTabSelected,
+          ),
           const VerticalDivider(thickness: 1, width: 1, color: Colors.white12),
           Expanded(child: _buildContentForTabIndex(_tabController.index)),
         ],
@@ -843,63 +811,10 @@ class _NumberPickPageState extends State<NumberPickPage>
     );
   }
 
-  // Desktop layout: AppBar + persistent navigation sidebar + game panel
-  Widget _buildDesktopLayout() {
-    return Scaffold(
-      backgroundColor: const Color(0xFF101216),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFF1A1F29),
-        foregroundColor: Colors.white,
-        title: const Text('Number Pick'),
-      ),
-      body: Row(
-        children: [
-          _buildNavigationRail(),
-          const VerticalDivider(thickness: 1, width: 1, color: Colors.white12),
-          Expanded(child: _buildContentForTabIndex(_tabController.index)),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildNavigationRail() {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        // Labels sit beside the icon when the rail is wide enough, and are
-        // omitted below that so the now-fixed-width rail cannot clip them.
-        final bool showLabels = constraints.maxWidth >= 100;
-        return NavigationRail(
-          backgroundColor: const Color(0xFF1A1F29),
-          selectedIndex: _tabController.index,
-          onDestinationSelected: (index) {
-            setState(() {
-              _tabController.index = index;
-            });
-          },
-          labelType: showLabels
-              ? NavigationRailLabelType.all
-              : NavigationRailLabelType.none,
-          destinations: const [
-            NavigationRailDestination(
-              icon: Icon(Icons.sports_esports_outlined),
-              label: Text('Game'),
-            ),
-            NavigationRailDestination(
-              icon: Icon(Icons.settings_outlined),
-              label: Text('Setting'),
-            ),
-            NavigationRailDestination(
-              icon: Icon(Icons.help_outline),
-              label: Text('Help'),
-            ),
-            NavigationRailDestination(
-              icon: Icon(Icons.info_outline),
-              label: Text('Information'),
-            ),
-          ],
-        );
-      },
-    );
+  void _onTabSelected(int index) {
+    setState(() {
+      _tabController.index = index;
+    });
   }
 
   Widget _buildContentForTabIndex(int index) {
