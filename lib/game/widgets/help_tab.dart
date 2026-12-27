@@ -1,5 +1,71 @@
 import 'package:material_ui/material_ui.dart';
 
+/// One titled block of the in-app Help tab.
+class HelpSection {
+  const HelpSection({required this.title, required this.bullets});
+
+  final String title;
+  final List<String> bullets;
+}
+
+/// Help content for this app. Edit these entries to match the app.
+///
+/// Kept as plain data (like `privacyPolicySections`) so the wording can be
+/// audited and tested without rendering the widget.
+const List<HelpSection> helpSections = <HelpSection>[
+  HelpSection(
+    title: 'Play the game',
+    bullets: <String>[
+      'Drag a number tile onto the equation it solves. The equation highlights amber under the tile while you drag over it. The tile board scrolls vertically and horizontally when the tiles do not all fit.',
+      'A correct answer flashes green for about a second, counts as correct, and then replaces that equation with a fresh one and re-shuffles the tiles. The used tile is dimmed and locked for that second.',
+      'An incorrect answer flashes red and counts as incorrect; the equation stays so you can try again with another tile.',
+      'Tap an equation to show its answer as a bubble ("Answer: value") for about two seconds. Revealing an answer does not change your score.',
+      'Each number tile has its own color. Equal values always share the same color, so matching tiles are easy to spot.',
+    ],
+  ),
+  HelpSection(
+    title: 'Adjust your practice',
+    bullets: <String>[
+      'Set the Minimum and Maximum Number range (0 to 999). Setting shows the operand range and the result range of the equations currently on screen.',
+      'Number of Equations to Display sets how many equations are shown, from 1 up to the number that fit the available height. Fewer may be shown when the screen is short.',
+      'Number of Squares to Display sets the answer tiles, from three per equation up to 48. The board scrolls when all tiles do not fit on screen.',
+      'Addition, Subtraction, Multiplication, and Division can be combined freely; at least one stays enabled. Subtraction never gives a negative result, and division always uses whole-number answers.',
+      'Complex replaces Standard equations: it combines all four operations in parenthesized expressions such as (2+3)*(4-1), and each problem has a whole-number answer. Complex is a single checkbox under Operations.',
+      'Mode sets the appearance: System, Dark, or Light. Mode is part of each platform\'s own theme; the in-app sections use a fixed dark palette.',
+      'Practice settings and scores are saved on this device and restored the next time you open the app.',
+    ],
+  ),
+  HelpSection(
+    title: 'Understand your scores',
+    bullets: <String>[
+      'Each operation card on the scoreboard shows correct, incorrect, and total attempts, plus accuracy rounded to a whole percent. Cards for enabled operations are shown; they scroll sideways when the screen is narrow.',
+      'A letter grade appears from 70% accuracy: C from 70%, B from 80%, and A from 90%. Below 70% no letter grade is shown.',
+      'Complex-mode attempts are kept in their own score card, which appears whenever Complex is enabled.',
+      'Reaching 90% overall accuracy after at least 100 total attempts triggers a celebratory confetti burst.',
+      'Reset Scores clears all correct and incorrect counts after you confirm. Your practice settings are kept.',
+    ],
+  ),
+  HelpSection(
+    title: 'Explore app sections',
+    bullets: <String>[
+      'Game: Solve equations by dragging the matching number tile. The scoreboard above shows your progress.',
+      'Setting: Operand range, equation count, tile count, operations, Complex mode, appearance, and Reset Scores.',
+      'Help: This guide to controls, settings, scores, and support.',
+      'Information: Contact, Submissions, and Upload Data, each on its own tab. Upload Data is optional and never sends anything until you confirm.',
+      'Privacy Policy: Opens as a full-screen page above the app from the button in the top bar on phones or the side rail on tablet and desktop. It does not change your current tab. The page shows the app version and the date it was updated.',
+    ],
+  ),
+  HelpSection(
+    title: 'Help and support',
+    bullets: <String>[
+      'Contact sends the return name, return email, and question you type, along with the detected app version and build, package name, platform, screen orientation, and layout size (Phone, Tablet, or Desktop). Nothing is sent until you press Send Question.',
+      'Submissions downloads the public submissions CSV from stefanronnkvist.com and shows only the entries whose package matches this app. No data is sent.',
+      'Upload Data builds a CSV copy of this device\'s saved scores and practice settings, with the app name, package name, developer, and version, and posts it to stefanronnkvist.com/appdata.csv only after you choose Upload and confirm.',
+      'Gameplay works offline. At startup the app makes one non-blocking report to stefanronnkvist.com/appdata.php with only the app name, package name, developer name, and build date. Contact, Submissions, and Upload Data need an internet connection.',
+    ],
+  ),
+];
+
 /// Renders the in-app Help and guidance content with structured sections.
 class HelpTab extends StatelessWidget {
   const HelpTab({super.key});
@@ -21,7 +87,7 @@ class HelpTab extends StatelessWidget {
             child: SingleChildScrollView(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+                children: <Widget>[
                   const Text(
                     'Welcome to Number Pick',
                     style: TextStyle(
@@ -32,63 +98,13 @@ class HelpTab extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   const Text(
-                    'Build arithmetic fluency one equation at a time. Work out the answer, then match it to a number tile. Every visible equation has its answer on the board. On a first launch, or any time no attempts have been recorded, Number Pick opens this Help tab first.',
+                    'Build arithmetic fluency one equation at a time. Work out the answer, then drag the matching number tile onto the equation. Every visible equation has its answer on the board. On a first launch, or any time no attempts have been recorded, Number Pick opens this Help tab first.',
                     style: TextStyle(color: Colors.white70, height: 1.5),
                   ),
-                  const SizedBox(height: 16),
-                  _buildHelpSection(
-                    title: 'Play the game',
-                    bullets: const [
-                      'Drag a number tile onto the equation it solves. The equation under the tile highlights amber while you drag over it. The tile board scrolls when all tiles do not fit on screen.',
-                      'A correct answer flashes green for about a second, counts as correct, and then replaces that equation with a new one. The answer tiles are refreshed and re-shuffled too.',
-                      'An incorrect answer flashes red and counts as incorrect; the equation stays so you can try again with another tile.',
-                      'Tap an equation to reveal its answer (Answer: value) for about two seconds. Answer reveals do not affect your score.',
-                      'Each number tile has its own color. Equal values always share the same color, so matching tiles are easy to spot.',
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  _buildHelpSection(
-                    title: 'Adjust your practice',
-                    bullets: const [
-                      'Open Setting to choose Addition, Subtraction, Multiplication, Division, or a mix. At least one operation remains enabled; if you try to clear the last one, a message reminds you. Turning on Complex selects all four operations for its expressions.',
-                      'The Minimum and Maximum Number slider sets the operand range (0 to 999). Setting shows the current operand range and the result range of the equations on screen. Subtraction never produces a negative result, and division problems always have whole-number answers.',
-                      'Choose the number of equations to display (1 up to the number that fit on screen) and the number of answer tiles (at least three per equation, up to 48). The tile board scrolls when needed, and the on-screen height can limit how many equations fit.',
-                      'Standard mode uses one selected operation in each equation. Complex mode combines operations in parenthesized expressions such as (2+3)*(4-1); each problem has a whole-number answer.',
-                      'Choose System, Dark, or Light under Mode in Setting. Your practice settings and scores are saved on this device; the appearance choice lasts only for the current session.',
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  _buildHelpSection(
-                    title: 'Understand your scores',
-                    bullets: const [
-                      'Score cards show correct, incorrect, and total attempts, plus accuracy rounded to a whole percent for each operation shown.',
-                      'A grade appears at 70% accuracy: C from 70%, B from 80%, and A from 90%. Lower percentages have no letter grade.',
-                      'Complex-mode results are tracked separately from standard operation scores and appear as their own card whenever Complex is on.',
-                      'Reaching 90% overall accuracy after at least 100 total attempts triggers a celebratory confetti burst.',
-                      'Reset Scores clears all correct and incorrect counts after you confirm. Your practice settings are kept intact.',
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  _buildHelpSection(
-                    title: 'Explore app sections',
-                    bullets: const [
-                      'Game: Solve equations by dragging matching number tiles while monitoring your progress on the scoreboard.',
-                      'Setting: Adjust operand ranges, equation limits, tile counts, active operations, game mode, visual theme, and reset scores.',
-                      'Help: Read controls, gameplay instructions, scoring rubrics, and feature guides anytime.',
-                      'Information: Contact support, view recent submissions, or choose Upload Data to send a CSV copy of locally saved scores and practice settings, plus the app name, package, developer, and version.',
-                      'Privacy Policy: Open the in-app privacy policy from the Privacy Policy button in the tab bar or side navigation. It opens a full-screen page above the app without changing your current tab, and it shows the app version and the date the policy was updated.',
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  _buildHelpSection(
-                    title: 'Help and support',
-                    bullets: const [
-                      'Information contains Contact, Submissions, and Upload Data. Contact sends your name, return email, and question; Submissions downloads the submissions CSV and shows rows matching this app package; Upload Data sends a CSV copy of locally saved scores and practice settings, with the app name, package name, developer, and version, to stefanronnkvist.com/appdata.csv, only after you confirm.',
-                      'The Privacy Policy button (tab bar on phones, side navigation on tablet and desktop) opens a full-screen Privacy Policy page above the app without changing your current tab. It shows the app version and the date the policy was last updated.',
-                      'A submitted contact request also includes detected app version and build, package name, platform, screen orientation, and layout size category. Server responses and upload results are shown in the relevant tab.',
-                      'Gameplay works offline. At startup, the app makes one non-blocking report to stefanronnkvist.com/appdata.php containing only the app name, package name, developer name, and build date. Contact, Submissions, and Upload Data need an internet connection. Contact details and diagnostics are sent only when you submit the form. Upload Data sends a CSV copy of saved local values to stefanronnkvist.com/appdata.csv only after you select Upload Data and confirm; this includes scores and practice settings.',
-                    ],
-                  ),
+                  for (final HelpSection section in helpSections) ...<Widget>[
+                    const SizedBox(height: 16),
+                    _buildHelpSection(section),
+                  ],
                 ],
               ),
             ),
@@ -98,15 +114,12 @@ class HelpTab extends StatelessWidget {
     );
   }
 
-  Widget _buildHelpSection({
-    required String title,
-    required List<String> bullets,
-  }) {
+  Widget _buildHelpSection(HelpSection section) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
+      children: <Widget>[
         Text(
-          title,
+          section.title,
           style: const TextStyle(
             color: Colors.white,
             fontSize: 16,
@@ -114,12 +127,12 @@ class HelpTab extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 6),
-        ...bullets.map(
-          (bullet) => Padding(
+        ...section.bullets.map(
+          (String bullet) => Padding(
             padding: const EdgeInsets.only(bottom: 6),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+              children: <Widget>[
                 const Text('• ', style: TextStyle(color: Colors.tealAccent)),
                 Expanded(
                   child: Text(

@@ -7,17 +7,15 @@ import 'package:numberpick/support/submissions_csv_page.dart';
 import 'package:numberpick/game/score_storage.dart';
 import 'package:numberpick/game/math_engine.dart';
 import 'package:numberpick/support/app_data_upload_panel.dart';
+import 'package:numberpick/game/widgets/answer_bubble.dart';
 import 'package:numberpick/game/widgets/cannon_confetti.dart';
 import 'package:numberpick/game/widgets/game_settings_panel.dart';
 import 'package:numberpick/game/widgets/help_tab.dart';
 import 'package:numberpick/game/widgets/number_tiles_board.dart';
 import 'package:numberpick/game/widgets/score_board.dart';
-import 'package:numberpick/game/widgets/speech_bubble.dart';
 import 'package:numberpick/game/widgets/app_tab_scaffold.dart';
 
-export 'package:numberpick/game/math_engine.dart';
-export 'package:numberpick/game/widgets/help_tab.dart';
-export 'package:numberpick/game/widgets/shrinking_tab.dart';
+
 
 enum _EquationFeedback { correct, incorrect }
 
@@ -83,8 +81,7 @@ class _NumberPickPageState extends State<NumberPickPage>
       <int, _EquationFeedback>{};
   final Map<int, Timer> _feedbackTimersByProblemId = <int, Timer>{};
   final Set<int> _lockedTileIds = <int>{};
-  OverlayEntry? _equationAnswerOverlay;
-  Timer? _equationAnswerTimer;
+  final AnswerBubbleHandle _answerBubble = AnswerBubbleHandle();
   OverlayEntry? _cannonConfettiOverlay;
   late final AnimationController _confettiController;
 
@@ -369,102 +366,23 @@ class _NumberPickPageState extends State<NumberPickPage>
   }
 
   void _dismissEquationAnswerBubble() {
-    _equationAnswerTimer?.cancel();
-    _equationAnswerTimer = null;
-    _equationAnswerOverlay?.remove();
-    _equationAnswerOverlay = null;
+    _answerBubble.dismiss();
   }
 
   /// Displays an answer near the tap point and removes it after a short delay.
   void _showEquationAnswerBubble(TapDownDetails details, MathProblem problem) {
-    _dismissEquationAnswerBubble();
-
-    final OverlayState overlay = Overlay.of(context);
-
-    const TextStyle bubbleTextStyle = TextStyle(
-      color: Colors.white,
-      fontWeight: FontWeight.w700,
-      fontSize: 13,
+    _answerBubble.show(
+      overlay: Overlay.of(context),
+      tapPosition: details.globalPosition,
+      answerText: 'Answer: ${problem.result}',
+      textDirection: Directionality.of(context),
+      duration: _answerBubbleDuration,
+      onExpired: () {
+        if (mounted) {
+          _dismissEquationAnswerBubble();
+        }
+      },
     );
-    const double bubbleMinWidth = 100;
-    const double bubbleMaxWidth = 200;
-    const double bubbleHeight = 34;
-    const double tailHeight = 8;
-    const double screenEdgePadding = 8;
-
-    final String answerText = 'Answer: ${problem.result}';
-    final TextPainter painter =
-        TextPainter(
-            text: const TextSpan(text: ''),
-            textDirection: Directionality.of(context),
-            maxLines: 1,
-          )
-          ..text = TextSpan(text: answerText, style: bubbleTextStyle)
-          ..layout();
-
-    final RenderBox overlayBox =
-        overlay.context.findRenderObject()! as RenderBox;
-    final Size overlaySize = overlayBox.size;
-    final double bubbleWidth = (painter.width + 24).clamp(
-      bubbleMinWidth,
-      bubbleMaxWidth,
-    );
-
-    final double left = (details.globalPosition.dx - (bubbleWidth / 2)).clamp(
-      screenEdgePadding,
-      overlaySize.width - bubbleWidth - screenEdgePadding,
-    );
-    final double top =
-        (details.globalPosition.dy - bubbleHeight - tailHeight - 10).clamp(
-          screenEdgePadding,
-          overlaySize.height - bubbleHeight - tailHeight - screenEdgePadding,
-        );
-
-    final OverlayEntry entry = OverlayEntry(
-      builder: (_) => Positioned(
-        left: left,
-        top: top,
-        child: IgnorePointer(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Material(
-                color: Colors.transparent,
-                elevation: 6,
-                borderRadius: BorderRadius.circular(12),
-                child: Container(
-                  height: bubbleHeight,
-                  constraints: BoxConstraints(minWidth: bubbleWidth),
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF252B38),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.white24),
-                  ),
-                  alignment: Alignment.center,
-                  child: Text(answerText, style: bubbleTextStyle),
-                ),
-              ),
-              CustomPaint(
-                size: const Size(14, tailHeight),
-                painter: SpeechBubbleTailPainter(
-                  color: const Color(0xFF252B38),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-
-    overlay.insert(entry);
-    _equationAnswerOverlay = entry;
-    _equationAnswerTimer = Timer(_answerBubbleDuration, () {
-      if (!mounted) {
-        return;
-      }
-      _dismissEquationAnswerBubble();
-    });
   }
 
   void _dismissCannonConfetti() {
@@ -504,7 +422,8 @@ class _NumberPickPageState extends State<NumberPickPage>
   }) {
     final int column = index % _columnCount;
     final int row = index ~/ _columnCount;
-    final int value = forcedValue ?? _randomIntInRange(minResult, maxResult);
+    final int value =
+        forcedValue ?? MathProblemGenerator.randomIntInRange(_random, minResult, maxResult);
 
     return NumberTile(
       id: _nextTileId++,
@@ -728,12 +647,7 @@ class _NumberPickPageState extends State<NumberPickPage>
     }
   }
 
-  int _randomIntInRange(int minValue, int maxValue) {
-    if (maxValue <= minValue) {
-      return minValue;
-    }
-    return minValue + _random.nextInt(maxValue - minValue + 1);
-  }
+
 
   void _toggleOperation(
     bool currentValue,
@@ -762,9 +676,7 @@ class _NumberPickPageState extends State<NumberPickPage>
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        if (constraints.maxWidth >= 1100) {
-          return _buildWideLayout();
-        } else if (constraints.maxWidth >= 600) {
+        if (constraints.maxWidth >= 600) {
           return _buildWideLayout();
         }
         return _buildPhoneLayout();
@@ -785,7 +697,7 @@ class _NumberPickPageState extends State<NumberPickPage>
         children: [
           _buildGameContent(),
           _buildSettingsContent(),
-          _buildHelpContent(),
+          const HelpTab(),
           _buildInformationContent(),
         ],
       ),
@@ -818,23 +730,16 @@ class _NumberPickPageState extends State<NumberPickPage>
   }
 
   Widget _buildContentForTabIndex(int index) {
-    if (index == 0) {
-      return _buildGameContent();
+    switch (index) {
+      case 0:
+        return _buildGameContent();
+      case 1:
+        return _buildSettingsContent();
+      case 2:
+        return const HelpTab();
+      default:
+        return _buildInformationContent();
     }
-
-    if (index == 1) {
-      return _buildSettingsContent();
-    }
-
-    if (index == 2) {
-      return _buildHelpContent();
-    }
-
-    return _buildInformationContent();
-  }
-
-  Widget _buildHelpContent() {
-    return const HelpTab();
   }
 
   Widget _buildInformationContent() {

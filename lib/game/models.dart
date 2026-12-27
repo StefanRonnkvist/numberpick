@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:numberpick/game/operation.dart';
 
-export 'package:numberpick/game/operation.dart';
+/// Operations that can generate problems and maintain independent scores.
+enum Operation { addition, subtraction, multiplication, division, complex }
 
 /// An equation shown to the player and its expected integer answer.
 class MathProblem {
