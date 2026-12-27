@@ -21,6 +21,7 @@ const List<HelpSection> helpSections = <HelpSection>[
       'An incorrect answer flashes red and counts as incorrect; the equation stays so you can try again with another tile.',
       'Tap an equation to show its answer as a bubble ("Answer: value") for about two seconds. Revealing an answer does not change your score.',
       'Each number tile has its own color. Equal values always share the same color, so matching tiles are easy to spot.',
+      'On a first launch, or any time no attempts have been recorded, the app opens on this Help tab so new players can read the guide before starting.',
     ],
   ),
   HelpSection(

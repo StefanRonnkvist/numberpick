@@ -1,7 +1,7 @@
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:numberpick/game/models.dart';
+import 'package:numberpick/core/models.dart';
 
 /// Measurements used to size and scroll the number-tile grid.
 class BoardLayoutMetrics {

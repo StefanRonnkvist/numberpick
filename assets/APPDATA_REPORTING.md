@@ -6,7 +6,7 @@
 Image Resize app does.
 
 Read this whole document before editing anything. The server is already live and
-already validated — do not change it, do not add endpoints, do not send extra
+already validated â€” do not change it, do not add endpoints, do not send extra
 fields.
 
 ---
@@ -16,7 +16,7 @@ fields.
 | Item | Value |
 |---|---|
 | URL | `https://stefanronnkvist.com/appdata.php` |
-| Method | `POST` only — a `GET` returns **405** `Error: POST required.` |
+| Method | `POST` only â€” a `GET` returns **405** `Error: POST required.` |
 | Body | `application/x-www-form-urlencoded` (preferred) **or** `application/json` |
 | Fields | `developer`, `appName`, `packageName`, `buildDate` |
 | Response | Plain text, **not JSON** |
@@ -26,10 +26,10 @@ fields.
 
 | Field | Required | Meaning | Notes |
 |---|---|---|---|
-| `developer` | yes | Person/entity publishing the app | `''` → 400. Use `Stefan Ronnkvist` for this account's apps. |
-| `appName` | yes | Display name, e.g. `Image Resize` | `''` → 400. |
+| `developer` | yes | Person/entity publishing the app | `''` â†’ 400. Use `Stefan Ronnkvist` for this account's apps. |
+| `appName` | yes | Display name, e.g. `Image Resize` | `''` â†’ 400. |
 | `packageName` | yes | Reverse-DNS app id, e.g. `com.stefanronnkvist.imageresizer` | **This is the dedupe key.** Must be stable across releases and unique per app. |
-| `buildDate` | no | Build date/time | Omitted → server uses now (`gmdate('c')`). Must pass PHP `strtotime()`; unparseable → 400. Send `YYYY-MM-DD`. |
+| `buildDate` | no | Build date/time | Omitted â†’ server uses now (`gmdate('c')`). Must pass PHP `strtotime()`; unparseable â†’ 400. Send `YYYY-MM-DD`. |
 
 The field names are **camelCase** (`appName`, `packageName`, `buildDate`).
 Snake_case (`app_name`, `package_name`, `build_date`) is **not** read by the
@@ -59,7 +59,7 @@ to the user and never block startup.
   - the newest report wins on ties (last writer wins).
 - Rows are stored as `developer,app_name,package_name,build_date`.
 - The CSV is **publicly downloadable**. Never send personal data, device ids,
-  user content, or image bytes — only the four fields above.
+  user content, or image bytes â€” only the four fields above.
 - PHP `strtotime()` parses `2026-12-13` as **midnight UTC**. If one app reports
   date-only and another reports full timestamps for the same package, the
   midnight value can lose to a later timestamp on the same day. Use one format
@@ -79,11 +79,11 @@ to the user and never block startup.
    Flutter/Dart: `package:http` (already a dependency in sibling apps). Other
    stacks: any HTTP client. Do not add a new heavy dependency just for this.
 
-3. **Create one small module** (e.g. `lib/support/app_data_reporter.dart`) that:
+3. **Create one small module** (e.g. `lib/core/app_data_reporter.dart`) that:
    - holds the endpoint URL as a constant;
    - builds the four-field payload from the app metadata;
    - POSTs form-urlencoded with a **10 second timeout**;
-   - returns `Future<bool>` / `bool` — **never throws**, catches all errors;
+   - returns `Future<bool>` / `bool` â€” **never throws**, catches all errors;
    - accepts an optional injected client for testing;
    - closes the client only if it created it.
 
@@ -101,14 +101,14 @@ to the user and never block startup.
    not a style issue.
 
 7. **Add a unit test** that asserts the exact field names and that network
-   failures return `false` (see §5).
+   failures return `false` (see Â§5).
 
-8. **Verify against the live endpoint** with the script in §6, then confirm the
+8. **Verify against the live endpoint** with the script in Â§6, then confirm the
    row in `appdata.csv`. Only then report the task complete.
 
 ---
 
-## 3. Reference implementation (Flutter/Dart) — copy this shape
+## 3. Reference implementation (Flutter/Dart) â€” copy this shape
 
 ```dart
 import 'package:http/http.dart' as http;
@@ -192,7 +192,7 @@ String resolveBuildDate() {
 }
 ```
 
-Equivalent payload in other stacks — the wire format is all that matters:
+Equivalent payload in other stacks â€” the wire format is all that matters:
 
 ```bash
 curl -sS -X POST https://stefanronnkvist.com/appdata.php \
@@ -232,8 +232,8 @@ await fetch('https://stefanronnkvist.com/appdata.php', {
 - **Do not send image bytes or user content.**
 - **No retries, no background workers, no analytics SDKs.**
 - **One consistent date format** per app; prefer `YYYY-MM-DD`.
-- **Update privacy/store copy** in the same change (§2 step 6).
-- Do not edit, redeploy, or reimplement `appdata.php` — it is live and shared by
+- **Update privacy/store copy** in the same change (Â§2 step 6).
+- Do not edit, redeploy, or reimplement `appdata.php` â€” it is live and shared by
   other apps.
 
 ---

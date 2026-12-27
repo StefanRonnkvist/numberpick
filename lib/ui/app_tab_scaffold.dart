@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'package:numberpick/game/widgets/privacy_policy_tab.dart';
+import 'package:numberpick/ui/privacy_policy_tab.dart';
 
 /// A [Tab] label that shrinks its text to fit narrow widths rather than clipping.
 class ShrinkingTabContent extends StatelessWidget {

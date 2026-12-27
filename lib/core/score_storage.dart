@@ -1,4 +1,4 @@
-import 'package:numberpick/game/models.dart';
+import 'package:numberpick/core/models.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// A single persisted view of scores and game settings.

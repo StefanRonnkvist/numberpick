@@ -1,7 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:numberpick/game/math_engine.dart';
+import 'package:numberpick/core/math_engine.dart';
 
 void main() {
   group('MathEngine - resolveWholeNumberDivision', () {
@@ -254,7 +254,7 @@ void main() {
 
       expect(problem.operation, equals(Operation.complex));
       expect(problem.expression, isNot(contains('?')));
-      expect(problem.expression, isNot(contains('∘')));
+      expect(problem.expression, isNot(contains('âˆ˜')));
     });
 
     test('standard mode ignores complex in the enabled list', () {

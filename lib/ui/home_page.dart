@@ -2,18 +2,18 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:numberpick/support/contact_page.dart';
-import 'package:numberpick/support/submissions_csv_page.dart';
-import 'package:numberpick/game/score_storage.dart';
-import 'package:numberpick/game/math_engine.dart';
-import 'package:numberpick/support/app_data_upload_panel.dart';
-import 'package:numberpick/game/widgets/answer_bubble.dart';
-import 'package:numberpick/game/widgets/cannon_confetti.dart';
-import 'package:numberpick/game/widgets/game_settings_panel.dart';
-import 'package:numberpick/game/widgets/help_tab.dart';
-import 'package:numberpick/game/widgets/number_tiles_board.dart';
-import 'package:numberpick/game/widgets/score_board.dart';
-import 'package:numberpick/game/widgets/app_tab_scaffold.dart';
+import 'package:numberpick/ui/contact_page.dart';
+import 'package:numberpick/ui/submissions_csv_page.dart';
+import 'package:numberpick/core/score_storage.dart';
+import 'package:numberpick/core/math_engine.dart';
+import 'package:numberpick/ui/app_data_upload_panel.dart';
+import 'package:numberpick/ui/answer_bubble.dart';
+import 'package:numberpick/ui/cannon_confetti.dart';
+import 'package:numberpick/ui/settings_panel.dart';
+import 'package:numberpick/ui/help_tab.dart';
+import 'package:numberpick/ui/number_tiles_board.dart';
+import 'package:numberpick/ui/score_board.dart';
+import 'package:numberpick/ui/app_tab_scaffold.dart';
 
 
 

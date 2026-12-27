@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:numberpick/app/app_metadata.dart';
+import 'package:numberpick/core/app_metadata.dart';
 
 /// Endpoint that receives this app's persisted SharedPreferences CSV.
 final Uri appDataCsvUri = Uri.parse('https://stefanronnkvist.com/appdata.csv');
