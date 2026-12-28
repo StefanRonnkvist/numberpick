@@ -35,6 +35,10 @@ class NumberTile {
   final Color color;
 }
 
+/// Returns black on light backgrounds and white on dark ones for readable text.
+Color contrastingTextColor(Color background) =>
+    background.computeLuminance() > 0.55 ? Colors.black : Colors.white;
+
 /// The minimal tile data transferred by Flutter's drag-and-drop system.
 class DraggedNumber {
   const DraggedNumber({required this.tileId, required this.value});

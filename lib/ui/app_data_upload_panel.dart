@@ -18,9 +18,10 @@ class _AppDataUploadPanelState extends State<AppDataUploadPanel> {
       builder: (BuildContext context) => AlertDialog(
         title: const Text('Upload app data?'),
         content: const Text(
-          'Your saved scores, practice settings, and app identity will be sent '
-          'as CSV to stefanronnkvist.com/appdata.csv. Continue only if you agree '
-          'to share this data.',
+          'Your saved scores, practice settings, and app identity, including the '
+          'package name on every row, will be sent as CSV to '
+          'stefanronnkvist.com/appdata.php and listed publicly at appdata.csv. '
+          'Continue only if you agree to share this data.',
         ),
         actions: <Widget>[
           TextButton(
@@ -77,7 +78,8 @@ class _AppDataUploadPanelState extends State<AppDataUploadPanel> {
             const SizedBox(height: 12),
             const Text(
               'Upload a CSV copy of this deviceâ€™s saved scores and practice '
-              'settings. Nothing is sent unless you choose Upload and confirm.',
+              'settings, tagged with this app\'s package name. Nothing is sent '
+              'unless you choose Upload and confirm.',
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 16),

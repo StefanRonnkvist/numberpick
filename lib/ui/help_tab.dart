@@ -61,7 +61,7 @@ const List<HelpSection> helpSections = <HelpSection>[
     bullets: <String>[
       'Contact sends the return name, return email, and question you type, along with the detected app version and build, package name, platform, screen orientation, and layout size (Phone, Tablet, or Desktop). Nothing is sent until you press Send Question.',
       'Submissions downloads the public submissions CSV from stefanronnkvist.com and shows only the entries whose package matches this app. No data is sent.',
-      'Upload Data builds a CSV copy of this device\'s saved scores and practice settings, with the app name, package name, developer, and version, and posts it to stefanronnkvist.com/appdata.csv only after you choose Upload and confirm.',
+      'Upload Data builds a CSV copy of this device\'s saved scores and practice settings, with the app name, package name, developer, and version, and posts it to stefanronnkvist.com/appdata.php (listed publicly at appdata.csv) only after you choose Upload and confirm. Every saved-data row includes the package name.',
       'Gameplay works offline. At startup the app makes one non-blocking report to stefanronnkvist.com/appdata.php with only the app name, package name, developer name, and build date. Contact, Submissions, and Upload Data need an internet connection.',
     ],
   ),

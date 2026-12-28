@@ -49,9 +49,11 @@ const List<PrivacyPolicySection> privacyPolicySections = <PrivacyPolicySection>[
     title: 'Upload Data',
     body:
         'Upload Data can send a CSV snapshot of this device\'s saved '
-        'SharedPreferences values (scores and practice settings), together with '
-        'the app name, package name, developer name, and app version, to '
-        'stefanronnkvist.com/appdata.csv. Nothing is sent until you choose '
+        'SharedPreferences values (scores and practice settings) to '
+        'stefanronnkvist.com/appdata.php, where the result is listed publicly at '
+        'stefanronnkvist.com/appdata.csv. The upload includes the app name, '
+        'package name, developer name, and app version, and every saved-data row '
+        'is tagged with the package name. Nothing is sent until you choose '
         'Upload Data and confirm.',
   ),
   PrivacyPolicySection(

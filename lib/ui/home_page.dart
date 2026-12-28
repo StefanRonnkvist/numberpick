@@ -15,8 +15,6 @@ import 'package:numberpick/ui/number_tiles_board.dart';
 import 'package:numberpick/ui/score_board.dart';
 import 'package:numberpick/ui/app_tab_scaffold.dart';
 
-
-
 enum _EquationFeedback { correct, incorrect }
 
 /// Coordinates problem generation, draggable answers, scoring, and settings.
@@ -647,8 +645,6 @@ class _NumberPickPageState extends State<NumberPickPage>
     }
   }
 
-
-
   void _toggleOperation(
     bool currentValue,
     bool? nextValue,
@@ -788,10 +784,6 @@ class _NumberPickPageState extends State<NumberPickPage>
   }
 
   Widget _buildGameContent() {
-    return _buildGameContentBody();
-  }
-
-  Widget _buildGameContentBody() {
     return Padding(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -1020,10 +1012,7 @@ class _NumberPickPageState extends State<NumberPickPage>
                       : feedback == _EquationFeedback.incorrect
                       ? Colors.red.shade700
                       : tileColor;
-                  final Color textColor =
-                      backgroundColor.computeLuminance() > 0.55
-                      ? Colors.black
-                      : Colors.white;
+                  final Color textColor = contrastingTextColor(backgroundColor);
 
                   return GestureDetector(
                     behavior: HitTestBehavior.opaque,

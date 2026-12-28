@@ -2,7 +2,7 @@
 
 Number Pick is an arithmetic practice game built around a drag-and-drop loop: solve an equation, find its result among the number tiles, and drag that tile onto the equation. Correct answers replace the problem, so you can keep practicing without restarting a round. Practice addition, subtraction, multiplication, division, or multi-operation expressions.
 
-Current app version: `0.1.84+85` (from `pubspec.yaml`, kept in step by `scripts/bump-version.ps1`).
+Current app version: `0.1.85+86` (from `pubspec.yaml`, kept in step by `scripts/bump-version.ps1`).
 
 App package ID: `com.stefanronnkvist.paid.mathsimple` (Android `applicationId`).
 
@@ -57,7 +57,7 @@ The in-app **Help** section explains controls, practice settings, scores, sectio
 
 - **Contact** sends the name, return email, and question you enter to `https://stefanronnkvist.com/contact.php`. The request also includes detected app version and build, package name, platform, screen orientation, and layout size category.
 - **Submissions** downloads `https://stefanronnkvist.com/submissions.csv` and displays only rows matching this app's package name.
-- **Upload Data** sends a CSV copy of this device's saved SharedPreferences values (scores and practice settings), with a `Continue` header row and the app name, package name, developer, and version, to `https://stefanronnkvist.com/appdata.csv`, but only after you explicitly choose Upload Data and confirm.
+- **Upload Data** sends a CSV copy of this device's saved SharedPreferences values (scores and practice settings), with a `Continue` header row and the app name, package name, developer, and version, to `https://stefanronnkvist.com/appdata.php` (the server lists it publicly at `appdata.csv`), but only after you explicitly choose Upload Data and confirm. The request carries the identity fields `developer`, `appName`, `packageName`, and `buildDate` plus the CSV as `appData`, and every saved-data row is prefixed with the app's package name.
 
 Gameplay works offline. Contacting support, loading submissions, and uploading data require an internet connection. Contact details and diagnostic metadata are sent only when you submit the contact form; saved app data is sent only after the separate upload confirmation.
 
@@ -76,7 +76,7 @@ lib/
     math_engine.dart              problem generation (standard + complex) and tile value builder
     score_storage.dart            SharedPreferences persistence (scores + settings)
     app_data_reporter.dart        best-effort startup metadata report (appdata.php)
-    app_data_uploader.dart        CSV builder + upload (buildAppDataCsv / uploadCurrentAppData)
+    app_data_uploader.dart        CSV builder + upload (buildAppDataCsv / buildAppDataUploadFields / uploadCurrentAppData)
   ui/
     app.dart                      MaterialApp shell; owns theme mode and splash-to-game switch
     splash_screen.dart            startup animation
@@ -95,8 +95,8 @@ lib/
 ```
 
 - `store_listing/`: Google Play short and long descriptions (`store_listing/google_play_short_description.txt`, `store_listing/google_play_long_description.txt`). The long description must stay under 4000 characters; the short one under 80.
-- `scripts/`: doc consistency audit (`scripts/audit-docs.ps1`), version bump (`scripts/bump-version.ps1`), and release helpers.
-- `tool/`: Android release preclean/build scripts used by the VS Code tasks.
+- `scripts/`: doc consistency audit (`scripts/audit-docs.ps1`), version bump (`scripts/bump-version.ps1`), ephemeral cleanup (`scripts/cleanup-ephemerals.ps1`), and git commit/push (`scripts/git-commit-push.ps1`).
+- `tool/`: Android release preclean script (`tool/preclean_android_release_locks.ps1`) used by the VS Code tasks.
 - `test/`: unit and widget tests for the math engine, settings panel, app-data reporting and upload, and the privacy policy button.
 - `assets/APPDATA_REPORTING.md`: handoff notes for the startup report contract; not bundled in the app.
 

@@ -6,9 +6,6 @@ import 'package:numberpick/core/app_metadata.dart';
 /// Endpoint that receives this app's build metadata.
 const String appDataEndpoint = 'https://stefanronnkvist.com/appdata.php';
 
-/// Developer name reported with every build.
-const String appDeveloper = appDeveloperName;
-
 /// Posts the app identity at startup.
 ///
 /// Reporting is best-effort: network errors, timeouts, and non-success HTTP
@@ -41,7 +38,7 @@ Future<bool> postAppData({
         : resolveBuildDate();
 
     final Map<String, String> payload = <String, String>{
-      'developer': appDeveloper,
+      'developer': appDeveloperName,
       'appName': resolvedAppName,
       'packageName': resolvedPackageName,
       'buildDate': resolvedBuildDate,

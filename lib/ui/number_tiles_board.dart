@@ -189,9 +189,7 @@ class NumberTilesBoard extends StatelessWidget {
     final double x = laneCenterX - (tileSize / 2);
 
     final Color tileColor = tile.color;
-    final Color textColor = tileColor.computeLuminance() > 0.55
-        ? Colors.black
-        : Colors.white;
+    final Color textColor = contrastingTextColor(tileColor);
     final bool isLocked = lockedTileIds.contains(tile.id);
 
     if (isLocked) {
