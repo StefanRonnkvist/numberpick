@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:numberpick/core/app_metadata.dart';
-import 'package:numberpick/core/app_data_uploader.dart';
+import 'package:numberpick/core/app_data_reporter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -94,7 +94,7 @@ void main() {
 
     expect(response.statusCode, 200);
     expect(captured.method, 'POST');
-    expect(captured.url.toString(), appDataUploadEndpoint);
+    expect(captured.url.toString(), appDataEndpoint);
     expect(
       captured.headers['Content-Type'],
       contains('application/x-www-form-urlencoded'),

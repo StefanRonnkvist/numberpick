@@ -254,7 +254,7 @@ void main() {
 
       expect(problem.operation, equals(Operation.complex));
       expect(problem.expression, isNot(contains('?')));
-      expect(problem.expression, isNot(contains('âˆ˜')));
+      expect(problem.expression, isNot(contains('\u2218')));
     });
 
     test('standard mode ignores complex in the enabled list', () {

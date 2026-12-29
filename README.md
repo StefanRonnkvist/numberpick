@@ -2,7 +2,7 @@
 
 Number Pick is an arithmetic practice game built around a drag-and-drop loop: solve an equation, find its result among the number tiles, and drag that tile onto the equation. Correct answers replace the problem, so you can keep practicing without restarting a round. Practice addition, subtraction, multiplication, division, or multi-operation expressions.
 
-Current app version: `0.1.85+86` (from `pubspec.yaml`, kept in step by `scripts/bump-version.ps1`).
+Current app version: `0.1.86+87` (from `pubspec.yaml`, kept in step by `scripts/bump-version.ps1`).
 
 App package ID: `com.stefanronnkvist.paid.mathsimple` (Android `applicationId`).
 
@@ -38,7 +38,7 @@ Players with no recorded attempts initially see Help. The layout adapts to phone
 - Enable one or more standard operations; at least one operation must remain enabled, and trying to clear the last one shows a reminder.
 - Switching Complex on selects all four operations for its expressions. Complex is a single checkbox; there is no separate Standard switch.
 - Standard equations use one operation; Complex equations combine operations in parenthesized expressions. Subtraction never produces a negative result, and division always uses whole-number answers.
-- Choose System, Dark, or Light under Mode. Mode is held in the app shell for the current session; the in-app sections use a fixed dark palette.
+- Choose System, Dark, or Light under Mode. Mode is held in the app shell for the current session (it is not saved between launches); the in-app sections use a fixed dark palette.
 - Reset Scores clears all correct and incorrect counts after you confirm. Practice settings are kept.
 
 The equation count is limited by available screen height, so fewer equations may be shown than the selected count when space is tight. The app keeps a pool of 12 generated problems; when a correct answer replaces a problem, the answer tiles are refreshed and re-shuffled.
@@ -75,8 +75,7 @@ lib/
     models.dart                   Operation enum, MathProblem, NumberTile, DraggedNumber
     math_engine.dart              problem generation (standard + complex) and tile value builder
     score_storage.dart            SharedPreferences persistence (scores + settings)
-    app_data_reporter.dart        best-effort startup metadata report (appdata.php)
-    app_data_uploader.dart        CSV builder + upload (buildAppDataCsv / buildAppDataUploadFields / uploadCurrentAppData)
+    app_data_reporter.dart        appdata.php identity fields, best-effort startup report, CSV builder and confirmed upload (postAppData / buildAppDataCsv / buildAppDataUploadFields / uploadCurrentAppData)
   ui/
     app.dart                      MaterialApp shell; owns theme mode and splash-to-game switch
     splash_screen.dart            startup animation
@@ -97,7 +96,7 @@ lib/
 - `store_listing/`: Google Play short and long descriptions (`store_listing/google_play_short_description.txt`, `store_listing/google_play_long_description.txt`). The long description must stay under 4000 characters; the short one under 80.
 - `scripts/`: doc consistency audit (`scripts/audit-docs.ps1`), version bump (`scripts/bump-version.ps1`), ephemeral cleanup (`scripts/cleanup-ephemerals.ps1`), and git commit/push (`scripts/git-commit-push.ps1`).
 - `tool/`: Android release preclean script (`tool/preclean_android_release_locks.ps1`) used by the VS Code tasks.
-- `test/`: unit and widget tests for the math engine, settings panel, app-data reporting and upload, and the privacy policy button.
+- `test/`: unit and widget tests for the math engine, settings panel, app-data reporting and upload, the Help tab, and the privacy policy button.
 - `assets/APPDATA_REPORTING.md`: handoff notes for the startup report contract; not bundled in the app.
 
 ## Tech stack

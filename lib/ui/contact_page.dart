@@ -5,58 +5,16 @@ import 'package:material_ui/material_ui.dart';
 import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
 
-/// Creates a contact form after validating and normalizing its server URL.
-///
-/// A base URL may point either to a directory or directly to `contact.php`.
-Widget createContactPage({
-  required String serverUrl,
-  Map<String, String> headers = const {},
-}) {
-  final Uri? serverUri = Uri.tryParse(serverUrl);
-
-  if (serverUri == null || !serverUri.hasScheme || !serverUri.hasAuthority) {
-    throw ArgumentError.value(
-      serverUrl,
-      'serverUrl',
-      'A valid server URL is required.',
-    );
-  }
-
-  return ContactPage(
-    serverUri: _buildContactEndpoint(serverUri),
-    additionalHeaders: headers,
-  );
-}
-
-/// Resolves the contact handler while preserving the URI's other components.
-Uri _buildContactEndpoint(Uri baseUri) {
-  final List<String> baseSegments = baseUri.pathSegments
-      .where((String segment) => segment.isNotEmpty)
-      .toList(growable: true);
-
-  if (baseSegments.isNotEmpty && baseSegments.last == 'contact.php') {
-    return baseUri;
-  }
-
-  baseSegments.add('contact.php');
-
-  return baseUri.replace(pathSegments: baseSegments);
-}
-
 /// Collects a question and app diagnostics, then posts them to a web endpoint.
 class ContactPage extends StatefulWidget {
   const ContactPage({
     super.key,
     required this.serverUri,
-    this.additionalHeaders = const {},
-    this.showAppBar = true,
-    this.wrapInScaffold = true,
+    this.showAppBar = false,
   });
 
   final Uri serverUri;
-  final Map<String, String> additionalHeaders;
   final bool showAppBar;
-  final bool wrapInScaffold;
 
   @override
   State<ContactPage> createState() => _ContactPageState();
@@ -223,7 +181,6 @@ class _ContactPageState extends State<ContactPage> {
               'Content-Type':
                   'application/x-www-form-urlencoded; charset=UTF-8',
               'Accept': 'text/html, text/plain, application/json, */*',
-              ...widget.additionalHeaders,
             },
             body: requestData,
           )
@@ -601,14 +558,12 @@ class _ContactPageState extends State<ContactPage> {
       ),
     );
 
-    if (!widget.wrapInScaffold) {
+    if (!widget.showAppBar) {
       return content;
     }
 
     return Scaffold(
-      appBar: widget.showAppBar
-          ? AppBar(title: const Text('Contact Us'))
-          : null,
+      appBar: AppBar(title: const Text('Contact Us')),
       body: content,
     );
   }

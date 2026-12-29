@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:numberpick/core/app_data_uploader.dart';
+import 'package:numberpick/core/app_data_reporter.dart';
 
 /// Offers an explicit, confirmed upload of locally saved app data.
 class AppDataUploadPanel extends StatefulWidget {
@@ -77,7 +77,7 @@ class _AppDataUploadPanelState extends State<AppDataUploadPanel> {
             const Icon(Icons.cloud_upload_outlined, size: 40),
             const SizedBox(height: 12),
             const Text(
-              'Upload a CSV copy of this deviceâ€™s saved scores and practice '
+              'Upload a CSV copy of this device\'s saved scores and practice '
               'settings, tagged with this app\'s package name. Nothing is sent '
               'unless you choose Upload and confirm.',
               textAlign: TextAlign.center,
@@ -91,7 +91,7 @@ class _AppDataUploadPanelState extends State<AppDataUploadPanel> {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.upload),
-              label: Text(_isUploading ? 'Uploadingâ€¦' : 'Upload app data'),
+              label: Text(_isUploading ? 'Uploading...' : 'Upload app data'),
             ),
           ],
         ),

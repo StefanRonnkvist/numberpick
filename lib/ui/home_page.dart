@@ -767,11 +767,8 @@ class _NumberPickPageState extends State<NumberPickPage>
               Expanded(
                 child: TabBarView(
                   children: [
-                    ContactPage(
-                      serverUri: _contactServerUri,
-                      showAppBar: false,
-                    ),
-                    const SubmissionsCsvPage(showAppBar: false),
+                    ContactPage(serverUri: _contactServerUri),
+                    const SubmissionsCsvPage(),
                     const AppDataUploadPanel(),
                   ],
                 ),

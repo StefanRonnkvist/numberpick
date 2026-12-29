@@ -106,10 +106,10 @@ Add-Check -name 'Store listing names every tab' -passed ($missingInStore.Count -
 
 # --- 3. Information sub-tabs are documented ----------------------------------
 
-$informationTabs = @('Contact', 'Submissions')
+$informationTabs = @('Contact', 'Submissions', 'Upload Data')
 $missingInformationTabs = @($informationTabs | Where-Object { $readme -notmatch [regex]::Escape($_) })
 $informationDetail = if ($missingInformationTabs.Count -eq 0) {
-    "both Information tabs are described"
+    "all $($informationTabs.Count) Information tabs are described"
 } else {
     "missing: $($missingInformationTabs -join ', ')"
 }

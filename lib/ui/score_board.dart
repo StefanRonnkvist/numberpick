@@ -62,6 +62,12 @@ class ScoreBoard extends StatelessWidget {
           cardCount: ops.length,
         );
 
+        Widget cardFor(Operation operation) => _ScoreCard(
+          operation: operation,
+          correct: correctByOperation[operation] ?? 0,
+          incorrect: incorrectByOperation[operation] ?? 0,
+        );
+
         final Widget content =
             layoutMode == ScoreBoardLayoutMode.horizontalScroll
             ? SingleChildScrollView(
@@ -69,14 +75,7 @@ class ScoreBoard extends StatelessWidget {
                 child: Row(
                   children: [
                     for (int i = 0; i < ops.length; i++) ...[
-                      SizedBox(
-                        width: 220,
-                        child: _ScoreCard(
-                          operation: ops[i],
-                          correct: correctByOperation[ops[i]] ?? 0,
-                          incorrect: incorrectByOperation[ops[i]] ?? 0,
-                        ),
-                      ),
+                      SizedBox(width: 220, child: cardFor(ops[i])),
                       if (i < ops.length - 1) const SizedBox(width: 12),
                     ],
                   ],
@@ -85,13 +84,7 @@ class ScoreBoard extends StatelessWidget {
             : Row(
                 children: [
                   for (int i = 0; i < ops.length; i++) ...[
-                    Expanded(
-                      child: _ScoreCard(
-                        operation: ops[i],
-                        correct: correctByOperation[ops[i]] ?? 0,
-                        incorrect: incorrectByOperation[ops[i]] ?? 0,
-                      ),
-                    ),
+                    Expanded(child: cardFor(ops[i])),
                     if (i < ops.length - 1) const SizedBox(width: 12),
                   ],
                 ],

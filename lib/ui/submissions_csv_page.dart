@@ -4,48 +4,20 @@ import 'package:material_ui/material_ui.dart';
 import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
 
-/// Hosts the submissions view as either a standalone or embedded page.
+/// Fetches submissions and displays only rows belonging to this application.
 class SubmissionsCsvPage extends StatefulWidget {
   const SubmissionsCsvPage({
     super.key,
     this.csvUrl = 'https://stefanronnkvist.com/submissions.csv',
-    this.showAppBar = true,
   });
 
   final String csvUrl;
-  final bool showAppBar;
 
   @override
   State<SubmissionsCsvPage> createState() => _SubmissionsCsvPageState();
 }
 
 class _SubmissionsCsvPageState extends State<SubmissionsCsvPage> {
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: widget.showAppBar
-          ? AppBar(title: const Text('Submissions CSV'))
-          : null,
-      body: SubmissionsCsvCardsView(csvUrl: widget.csvUrl),
-    );
-  }
-}
-
-/// Fetches submissions and displays only rows belonging to this application.
-class SubmissionsCsvCardsView extends StatefulWidget {
-  const SubmissionsCsvCardsView({
-    super.key,
-    this.csvUrl = 'https://stefanronnkvist.com/submissions.csv',
-  });
-
-  final String csvUrl;
-
-  @override
-  State<SubmissionsCsvCardsView> createState() =>
-      _SubmissionsCsvCardsViewState();
-}
-
-class _SubmissionsCsvCardsViewState extends State<SubmissionsCsvCardsView> {
   static const double _titleFontSize = 15;
   static const double _fieldFontSize = 13.5;
   static const int _visibleFieldStartIndex = 2;
@@ -175,7 +147,7 @@ class _SubmissionsCsvCardsViewState extends State<SubmissionsCsvCardsView> {
   }
 
   Widget _buildNoInformationMessage() {
-    return const Center(child: Text('No inquiries avalible'));
+    return const Center(child: Text('No inquiries available'));
   }
 
   Widget _buildSubmissionCard({

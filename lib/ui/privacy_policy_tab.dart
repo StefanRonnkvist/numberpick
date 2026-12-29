@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:numberpick/core/app_metadata.dart';
 
@@ -211,20 +210,4 @@ Future<void> showPrivacyPolicy(BuildContext context) {
   return Navigator.of(context).push<void>(
     MaterialPageRoute<void>(builder: (_) => const PrivacyPolicyTab()),
   );
-}
-
-/// Copies the full policy text to the clipboard.
-Future<void> copyPrivacyPolicyToClipboard() {
-  final StringBuffer buffer = StringBuffer()
-    ..writeln('Privacy Policy for $appName')
-    ..writeln('Developer: $appDeveloperName')
-    ..writeln('Version: $appVersion')
-    ..writeln('Date updated: ${resolveBuildDate()}');
-  for (final PrivacyPolicySection section in privacyPolicySections) {
-    buffer
-      ..writeln()
-      ..writeln(section.title)
-      ..writeln(section.body);
-  }
-  return Clipboard.setData(ClipboardData(text: buffer.toString()));
 }

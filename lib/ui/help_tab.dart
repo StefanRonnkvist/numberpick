@@ -32,7 +32,7 @@ const List<HelpSection> helpSections = <HelpSection>[
       'Number of Squares to Display sets the answer tiles, from three per equation up to 48. The board scrolls when all tiles do not fit on screen.',
       'Addition, Subtraction, Multiplication, and Division can be combined freely; at least one stays enabled. Subtraction never gives a negative result, and division always uses whole-number answers.',
       'Complex replaces Standard equations: it combines all four operations in parenthesized expressions such as (2+3)*(4-1), and each problem has a whole-number answer. Complex is a single checkbox under Operations.',
-      'Mode sets the appearance: System, Dark, or Light. Mode is part of each platform\'s own theme; the in-app sections use a fixed dark palette.',
+      'Mode sets the appearance: System, Dark, or Light. The choice applies for the current session; the in-app sections themselves use a fixed dark palette.',
       'Practice settings and scores are saved on this device and restored the next time you open the app.',
     ],
   ),

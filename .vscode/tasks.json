@@ -17,7 +17,7 @@
       "dependsOrder": "sequence",
       "dependsOn": [
         "flutter: pub upgrade",
-        "Flutter: Pub Upgrade Major Versions",
+        "Flutter: Pub Upgrade Major",
         "Flutter: Pub Outdated",
         "Flutter: Pub Get"
       ],
