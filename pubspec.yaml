@@ -1,7 +1,7 @@
 name: numberpick
 description: "Offline arithmetic practice game with drag-and-drop number tiles, per-operation scores and grades, Complex mode, and customizable difficulty. Saves scores and settings on the device; optional internet features include contact, submissions, and a confirmed app-data CSV upload, plus a best-effort startup report of app name, package name, developer name, and build date."
 publish_to: 'none'
-version: 0.1.87+88
+version: 0.1.88+89
 
 environment:
   sdk: ^3.12.1
@@ -21,7 +21,7 @@ dev_dependencies:
   msix: ^3.18.0
 
 msix_config:
-  msix_version: 0.1.87.0
+  msix_version: 0.1.88.0
   identity_name: 55452StefanGustafRonnkvis.NumberPicker
   publisher: CN=D86EECB8-9833-4146-BF0B-94BAB034D0E9
   publisher_display_name: Stefan Ronnkvist

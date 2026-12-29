@@ -6,7 +6,7 @@ const String appDeveloperName = 'Stefan Ronnkvist';
 const String appPackageName = 'com.stefanronnkvist.paid.mathsimple';
 
 /// Version from pubspec.yaml, kept in sync by scripts/bump-version.ps1.
-const String appVersion = '0.1.87+88';
+const String appVersion = '0.1.88+89';
 
 /// Resolves the stable reverse-DNS package id.
 String resolveFullPackageName(String candidate) {
