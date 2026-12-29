@@ -17,7 +17,7 @@ void main() {
     final bool ok = await postAppData(
       client: client,
       appNameOverride: 'Number Pick',
-      packageNameOverride: 'com.stefanronnkvist.paid.mathsimple',
+      packageNameOverride: 'com.stefanronnkvist.paid.numberpick',
       buildDateOverride: '2026-12-13',
     );
 
@@ -33,7 +33,7 @@ void main() {
     });
     expect(body['developer'], 'Stefan Ronnkvist');
     expect(body['appName'], 'Number Pick');
-    expect(body['packageName'], 'com.stefanronnkvist.paid.mathsimple');
+    expect(body['packageName'], 'com.stefanronnkvist.paid.numberpick');
     expect(body['buildDate'], matches(RegExp(r'^\d{4}-\d{2}-\d{2}$')));
   });
 
@@ -45,7 +45,7 @@ void main() {
       await postAppData(
         client: failing,
         appNameOverride: 'Number Pick',
-        packageNameOverride: 'com.stefanronnkvist.paid.mathsimple',
+        packageNameOverride: 'com.stefanronnkvist.paid.numberpick',
         buildDateOverride: '2026-12-13',
       ),
       isFalse,
@@ -58,7 +58,7 @@ void main() {
       await postAppData(
         client: throwing,
         appNameOverride: 'Number Pick',
-        packageNameOverride: 'com.stefanronnkvist.paid.mathsimple',
+        packageNameOverride: 'com.stefanronnkvist.paid.numberpick',
         buildDateOverride: '2026-12-13',
       ),
       isFalse,

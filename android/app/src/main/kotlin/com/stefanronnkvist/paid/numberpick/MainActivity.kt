@@ -1,4 +1,4 @@
-﻿package com.stefanronnkvist.paid.mathsimple
+﻿package com.stefanronnkvist.paid.numberpick
 
 import io.flutter.embedding.android.FlutterActivity
 

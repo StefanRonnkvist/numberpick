@@ -38,7 +38,7 @@ if (!isReleaseSigningConfigured) {
 }
 
 android {
-    namespace = "com.stefanronnkvist.paid.mathsimple"
+    namespace = "com.stefanronnkvist.paid.numberpick"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -60,7 +60,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.stefanronnkvist.paid.mathsimple"
+        applicationId = "com.stefanronnkvist.paid.numberpick"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

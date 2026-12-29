@@ -4,7 +4,7 @@ Number Pick is an arithmetic practice game built around a drag-and-drop loop: so
 
 Current app version: `0.1.86+87` (from `pubspec.yaml`, kept in step by `scripts/bump-version.ps1`).
 
-App package ID: `com.stefanronnkvist.paid.mathsimple` (Android `applicationId`).
+App package ID: `com.stefanronnkvist.paid.numberpick` (Android `applicationId`).
 
 ## Highlights
 - Practice one or more standard operations, or switch to Complex mode for parenthesized expressions.
