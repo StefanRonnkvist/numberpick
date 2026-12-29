@@ -1,6 +1,6 @@
 {
-    "name": "numberpick",
-    "short_name": "numberpick",
+    "name": "Number Pick",
+    "short_name": "Number Pick",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
