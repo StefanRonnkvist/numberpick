@@ -1,8 +1,8 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 
-import 'package:numberpick/ui/privacy_policy_tab.dart';
-import 'package:numberpick/ui/store_page_link.dart';
+import 'package:numberpick/app/privacy_policy_tab.dart';
+import 'package:numberpick/app/store_page_link.dart';
 
 /// Microsoft Store page for the Windows build, used by the web tab bar link.
 const String microsoftStoreUrl =

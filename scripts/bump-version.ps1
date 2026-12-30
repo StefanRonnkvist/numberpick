@@ -60,7 +60,7 @@ Set-Content -Path $pubspecPath -Value ($lines -join [Environment]::NewLine)
 
 # Keep the Dart appVersion constant in step with pubspec.yaml so the privacy
 # policy tile and startup report can never show a stale version.
-$metadataPath = Join-Path $root 'lib\core\app_metadata.dart'
+$metadataPath = Join-Path $root 'lib\app\app_metadata.dart'
 if (Test-Path $metadataPath) {
     $metadataLines = Get-Content -Path $metadataPath
     $appVersionUpdated = $false
@@ -73,7 +73,7 @@ if (Test-Path $metadataPath) {
     }
 
     if (-not $appVersionUpdated) {
-        throw "Could not find const String appVersion in lib/core/app_metadata.dart"
+        throw "Could not find const String appVersion in lib/app/app_metadata.dart"
     }
 
     Set-Content -Path $metadataPath -Value ($metadataLines -join [Environment]::NewLine)
@@ -127,7 +127,7 @@ if (-not $NoGit) {
             'pubspec.yaml',
             'pubspec.lock',
             'android/local.properties',
-            'lib/core/app_metadata.dart'
+            'lib/app/app_metadata.dart'
         ) | Where-Object {
             # git writes to stderr for untracked paths, which must not stop the
             # script; the exit code alone decides whether the file is tracked.

@@ -1,7 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:numberpick/core/math_engine.dart';
+import 'package:numberpick/domain/math_engine.dart';
 
 void main() {
   group('MathEngine - resolveWholeNumberDivision', () {

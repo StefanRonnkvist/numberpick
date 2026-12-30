@@ -1,7 +1,7 @@
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:numberpick/core/models.dart';
+import 'package:numberpick/data/models.dart';
 
 /// Horizontal arrangement selected for the operation score cards.
 enum ScoreBoardLayoutMode { evenlySpaced, horizontalScroll }

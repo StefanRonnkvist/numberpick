@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:numberpick/core/app_data_reporter.dart';
+import 'package:numberpick/services/app_data_reporter.dart';
 
 /// Offers an explicit, confirmed upload of locally saved app data.
 class AppDataUploadPanel extends StatefulWidget {

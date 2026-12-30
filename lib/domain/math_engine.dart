@@ -1,8 +1,8 @@
 import 'dart:math';
 
-import 'package:numberpick/core/models.dart';
+import 'package:numberpick/data/models.dart';
 
-export 'package:numberpick/core/models.dart';
+export 'package:numberpick/data/models.dart';
 
 /// Game modes available in Number Pick.
 enum GameMode { standard, complex }

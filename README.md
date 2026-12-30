@@ -2,7 +2,7 @@
 
 Number Pick is an arithmetic practice game built around a drag-and-drop loop: solve an equation, find its result among the number tiles, and drag that tile onto the equation. Correct answers replace the problem, so you can keep practicing without restarting a round. Practice addition, subtraction, multiplication, division, or multi-operation expressions.
 
-Current app version: `0.1.91+92` (from `pubspec.yaml`, kept in step by `scripts/bump-version.ps1`).
+Current app version: `0.1.93+94` (from `pubspec.yaml`, kept in step by `scripts/bump-version.ps1`).
 
 App package ID: `com.stefanronnkvist.paid.numberpick` (Android `applicationId`).
 
@@ -53,7 +53,7 @@ The equation count is limited by available screen height, so fewer equations may
 
 ## Help, contact, and submissions
 
-The in-app **Help** section explains controls, practice settings, scores, sections, and support. Its text lives in `helpSections` in `lib/ui/help_tab.dart`, following the same pattern as the privacy policy below. A **Privacy Policy** button sits in the AppBar on phones and in the side navigation rail on tablet and desktop. Tapping it opens a full-screen policy page (built from `privacyPolicySections` in `lib/ui/privacy_policy_tab.dart`) without changing the selected tab. The page shows the app name, developer, app version, and "Date updated" (the build date). **Information** contains three tabs:
+The in-app **Help** section explains controls, practice settings, scores, sections, and support. Its text lives in `helpSections` in `lib/app/help_tab.dart`, following the same pattern as the privacy policy below. A **Privacy Policy** button sits in the AppBar on phones and in the side navigation rail on tablet and desktop. Tapping it opens a full-screen policy page (built from `privacyPolicySections` in `lib/app/privacy_policy_tab.dart`) without changing the selected tab. The page shows the app name, developer, app version, and "Date updated" (the build date). On the web build only, the tab bar row also ends with a Microsoft Store app badge (`MicrosoftStoreBadge` in `lib/app/store_page_link.dart`): a real `<a href="https://get.microsoft.com/installer/download/9MZBPV125NR7?referrer=appbadge" target="_self"><img src="https://get.microsoft.com/images/en-us%20dark.svg" width="200"/></a>` hyperlink that opens the store installer page in the same browser tab and never changes the selected tab. **Information** contains three tabs:
 
 - **Contact** sends the name, return email, and question you enter to `https://stefanronnkvist.com/contact.php`. The request also includes detected app version and build, package name, platform, screen orientation, and layout size category.
 - **Submissions** downloads `https://stefanronnkvist.com/submissions.csv` and displays only rows matching this app's package name.
@@ -65,38 +65,46 @@ On startup, the app also makes one best-effort, non-blocking report to `https://
 
 ## Project layout and architecture
 
-The Dart source is split into two folders: `lib/core/` for model, logic, persistence, and network code, and `lib/ui/` for screens, widgets, and the in-app text (Help, Privacy Policy):
+The Dart source is organised by role: `lib/app/` for app shell, tabs, and in-app text, `lib/features/` for each screen, `lib/domain/` for problem generation, `lib/data/` for models and persistence, `lib/services/` for network code, and `lib/widgets/` for shared UI widgets:
 
 ```
 lib/
   main.dart                       entry point; fire-and-forget startup report, then MainApp
-  core/
-    app_metadata.dart             app name, developer, package fallback, appVersion, build date
-    models.dart                   Operation enum, MathProblem, NumberTile, DraggedNumber
-    math_engine.dart              problem generation (standard + complex) and tile value builder
-    score_storage.dart            SharedPreferences persistence (scores + settings)
-    app_data_reporter.dart        appdata.php identity fields, best-effort startup report, CSV builder and confirmed upload (postAppData / buildAppDataCsv / buildAppDataUploadFields / uploadCurrentAppData)
-  ui/
+  app/
     app.dart                      MaterialApp shell; owns theme mode and splash-to-game switch
     splash_screen.dart            startup animation
-    home_page.dart                game screen: problems, drag-and-drop, scoring, tabs, layouts
+    app_metadata.dart             app name, developer, package fallback, appVersion, build date
     app_tab_scaffold.dart         shared AppBar, TabBar, NavigationRail, Privacy Policy action
-    settings_panel.dart           sliders, operation checkboxes, Complex, Mode, Reset
-    score_board.dart              responsive score cards and grades
-    number_tiles_board.dart       draggable tile grid, layout metrics, two-axis scrolling
+    store_page_link.dart          web-only Microsoft Store badge widget and link helper
+    open_store_page_web.dart      web-only HTML anchor/IMG badge creation and positioning
+    open_store_page_web_stub.dart non-web stub for the store badge
     help_tab.dart                 Help content (helpSections) + HelpTab widget
     privacy_policy_tab.dart       policy content (privacyPolicySections) + full-screen page
+  features/
+    game/game_page.dart           game screen: problems, drag-and-drop, scoring, tabs, layouts
+    settings/settings_panel.dart  sliders, operation checkboxes, Complex, Mode, Reset
+    information/contact_page.dart contact form posting user input + runtime diagnostics
+    information/submissions_csv_page.dart  submissions CSV viewer filtered by package name
+    information/app_data_upload_panel.dart confirmed upload UI
+  domain/
+    math_engine.dart              problem generation (standard + complex) and tile value builder
+  data/
+    models.dart                   Operation enum, MathProblem, NumberTile, DraggedNumber
+    score_storage.dart            SharedPreferences persistence (scores + settings)
+  services/
+    app_data_reporter.dart        appdata.php identity fields, best-effort startup report, CSV builder and confirmed upload (postAppData / buildAppDataCsv / buildAppDataUploadFields / uploadCurrentAppData)
+  widgets/
+    score_board.dart              responsive score cards and grades
+    number_tiles_board.dart       draggable tile grid, layout metrics, two-axis scrolling
     cannon_confetti.dart          confetti burst for the 90% accuracy milestone
     answer_bubble.dart            answer bubble overlay + tail painter
-    contact_page.dart             contact form posting user input + runtime diagnostics
-    submissions_csv_page.dart     submissions CSV viewer filtered by package name
-    app_data_upload_panel.dart    confirmed upload UI
 ```
 
 - `store_listing/`: Google Play short and long descriptions (`store_listing/google_play_short_description.txt`, `store_listing/google_play_long_description.txt`). The long description must stay under 4000 characters; the short one under 80.
+- `pubspec.yaml`: Flutter package config, app description, version, dependencies (`http`, `shared_preferences`, `package_info_plus`, `material_ui`, `web`), and MSIX identity/description.
 - `scripts/`: doc consistency audit (`scripts/audit-docs.ps1`), version bump (`scripts/bump-version.ps1`), ephemeral cleanup (`scripts/cleanup-ephemerals.ps1`), and git commit/push (`scripts/git-commit-push.ps1`).
 - `tool/`: Android release preclean script (`tool/preclean_android_release_locks.ps1`) used by the VS Code tasks.
-- `test/`: unit and widget tests for the math engine, settings panel, app-data reporting and upload, the Help tab, and the privacy policy button.
+- `test/`: unit and widget tests for the math engine, settings panel, app-data reporting and upload, the Help tab, and the privacy policy button (`app_shell_test.dart`).
 - `assets/APPDATA_REPORTING.md`: handoff notes for the startup report contract; not bundled in the app.
 
 ## Tech stack
@@ -106,6 +114,7 @@ lib/
 - `shared_preferences` for local score and preference persistence
 - `http` for support contact, submissions CSV retrieval, and explicit app-data CSV upload
 - `package_info_plus` for application version and package identification
+- `web` for the web-only Microsoft Store app badge (`HtmlElementView` anchor/IMG)
 - Android internet permission is declared for the optional network features; game practice and saved data remain local/offline.
 
 ## Supported targets

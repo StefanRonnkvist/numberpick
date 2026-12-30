@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:numberpick/ui/help_tab.dart';
+import 'package:numberpick/app/help_tab.dart';
 
 Future<void> _pumpHelp(WidgetTester tester) async {
   tester.view.physicalSize = const Size(1200, 4000);

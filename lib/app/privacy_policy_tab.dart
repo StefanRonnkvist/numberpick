@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:numberpick/core/app_metadata.dart';
+import 'package:numberpick/app/app_metadata.dart';
 
 /// One titled block of the in-app privacy policy.
 class PrivacyPolicySection {
