@@ -2,7 +2,7 @@
 
 Number Pick is an arithmetic practice game built around a drag-and-drop loop: solve an equation, find its result among the number tiles, and drag that tile onto the equation. Correct answers replace the problem, so you can keep practicing without restarting a round. Practice addition, subtraction, multiplication, division, or multi-operation expressions.
 
-Current app version: `0.1.86+87` (from `pubspec.yaml`, kept in step by `scripts/bump-version.ps1`).
+Current app version: `0.1.91+92` (from `pubspec.yaml`, kept in step by `scripts/bump-version.ps1`).
 
 App package ID: `com.stefanronnkvist.paid.numberpick` (Android `applicationId`).
 
