@@ -1,6 +1,12 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 
 import 'package:numberpick/ui/privacy_policy_tab.dart';
+import 'package:numberpick/ui/store_page_link.dart';
+
+/// Microsoft Store page for the Windows build, used by the web tab bar link.
+const String microsoftStoreUrl =
+    'https://apps.microsoft.com/detail/9MZBPV125NR7';
 
 /// A [Tab] label that shrinks its text to fit narrow widths rather than clipping.
 class ShrinkingTabContent extends StatelessWidget {
@@ -59,10 +65,26 @@ const List<AppTabItem> appTabItems = <AppTabItem>[
 
 /// Builds the phone-layout AppBar: title, Privacy Policy action, and the
 /// tab bar driven by [controller].
+///
+/// On the web build, the tab bar row ends with a Microsoft Store app badge
+/// that links to the store installer page.
 AppBar buildPhoneAppBar({
   required TabController controller,
   required VoidCallback onPrivacyPolicyPressed,
 }) {
+  final TabBar tabBar = TabBar(
+    controller: controller,
+    // Four icon-and-label tabs do not fit on phone widths, so let each
+    // label shrink instead of being clipped by its tab.
+    labelPadding: const EdgeInsets.symmetric(horizontal: 2),
+    tabs: [
+      for (final AppTabItem item in appTabItems)
+        if (item.index != null)
+          Tab(
+            child: ShrinkingTabContent(text: item.label, icon: item.icon),
+          ),
+    ],
+  );
   return AppBar(
     backgroundColor: const Color(0xFF1A1F29),
     foregroundColor: Colors.white,
@@ -74,19 +96,22 @@ AppBar buildPhoneAppBar({
         onPressed: onPrivacyPolicyPressed,
       ),
     ],
-    bottom: TabBar(
-      controller: controller,
-      // Four icon-and-label tabs do not fit on phone widths, so let each
-      // label shrink instead of being clipped by its tab.
-      labelPadding: const EdgeInsets.symmetric(horizontal: 2),
-      tabs: [
-        for (final AppTabItem item in appTabItems)
-          if (item.index != null)
-            Tab(
-              child: ShrinkingTabContent(text: item.label, icon: item.icon),
+    bottom: kIsWeb
+        ? PreferredSize(
+            preferredSize: tabBar.preferredSize,
+            child: Row(
+              children: [
+                Expanded(child: tabBar),
+                // Real HTML <a href target="_self"><img width="200"/></a>
+                // embedded as a platform view, so it is an actual hyperlink.
+                Padding(
+                  padding: const EdgeInsets.only(right: 4),
+                  child: const MicrosoftStoreBadge(),
+                ),
+              ],
             ),
-      ],
-    ),
+          )
+        : tabBar,
   );
 }
 
