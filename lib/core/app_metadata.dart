@@ -6,7 +6,7 @@ const String appDeveloperName = 'Stefan Ronnkvist';
 const String appPackageName = 'com.stefanronnkvist.paid.numberpick';
 
 /// Version from pubspec.yaml, kept in sync by scripts/bump-version.ps1.
-const String appVersion = '0.1.90+91';
+const String appVersion = '0.1.92+93';
 
 /// Resolves the stable reverse-DNS package id.
 String resolveFullPackageName(String candidate) {
