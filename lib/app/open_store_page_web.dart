@@ -16,10 +16,7 @@ void initializeMicrosoftStoreBadgeElement(Object host) {
   final web.Element anchor = host as web.Element;
   _badgeAnchor = anchor;
   anchor
-    ..setAttribute(
-      'href',
-      'https://get.microsoft.com/installer/download/9MZBPV125NR7?referrer=appbadge',
-    )
+    ..setAttribute('href', 'https://apps.microsoft.com/detail/9MZBPV125NR7')
     ..setAttribute('target', '_self')
     ..setAttribute(
       'style',

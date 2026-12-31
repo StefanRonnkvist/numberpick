@@ -67,7 +67,7 @@ const List<AppTabItem> appTabItems = <AppTabItem>[
 /// tab bar driven by [controller].
 ///
 /// On the web build, the tab bar row ends with a Microsoft Store app badge
-/// that links to the store installer page.
+/// that links to the store page.
 AppBar buildPhoneAppBar({
   required TabController controller,
   required VoidCallback onPrivacyPolicyPressed,
@@ -118,7 +118,7 @@ AppBar buildPhoneAppBar({
 /// Builds the tablet/desktop shared AppBar.
 ///
 /// On the web build, the right end of the AppBar holds the Microsoft Store app
-/// badge that links to the store installer page.
+/// badge that links to the store page.
 AppBar buildWideAppBar() {
   return AppBar(
     backgroundColor: const Color(0xFF1A1F29),

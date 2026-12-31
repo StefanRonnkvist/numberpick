@@ -54,7 +54,7 @@ const List<HelpSection> helpSections = <HelpSection>[
       'Help: This guide to controls, settings, scores, and support.',
       'Information: Contact, Submissions, and Upload Data, each on its own tab. Upload Data is optional and never sends anything until you confirm.',
       'Privacy Policy: Opens as a full-screen page above the app from the button in the top bar on phones or the side rail on tablet and desktop. It does not change your current tab. The page shows the app version and the date it was updated.',
-      'Microsoft Store badge (web version only): On the web build, a Microsoft Store download badge appears next to the tabs in the top tab bar on phones, and at the right end of the top bar on tablet and desktop. It is a normal hyperlink that opens the Microsoft Store installer page for Number Pick in the same browser tab; it does not change the selected tab.',
+      'Microsoft Store badge (web version only): On the web build, a Microsoft Store download badge appears next to the tabs in the top tab bar on phones, and at the right end of the top bar on tablet and desktop. It is a normal hyperlink that opens the Microsoft Store page for Number Pick in the same browser tab; it does not change the selected tab.',
     ],
   ),
   HelpSection(
