@@ -60,10 +60,9 @@ void positionStoreBadgeElement(String url, Offset globalOffset, Size size) {
   if (badge == null || !badge.anchor.isConnected) {
     return;
   }
-  final web.Element? slot = web.document
-      .querySelector('flt-glass-pane')
-      ?.shadowRoot
-      ?.querySelector('flt-platform-view-slot');
+  // Each badge lives in its own platform-view slot; find the slot that
+  // holds this anchor rather than assuming the first one on the page.
+  final web.Element? slot = _findSlotForAnchor(badge.anchor);
   double slotLeft = 0;
   double slotTop = 0;
   if (slot != null) {
@@ -81,4 +80,32 @@ void positionStoreBadgeElement(String url, Offset globalOffset, Size size) {
   }
   badge.anchor.style.transform =
       'translate(${globalOffset.dx - slotLeft}px, ${globalOffset.dy - slotTop}px)';
+}
+
+/// Returns the platform-view slot element that hosts [anchor], or null.
+web.Element? _findSlotForAnchor(web.Element anchor) {
+  // Flutter wraps the anchor in <flt-platform-view slot="flt-pv-slot-N">
+  // and renders it inside <flt-platform-view-slot><slot name="flt-pv-slot-N">
+  // in the glass pane's shadow root. Match the slot by that name so each
+  // badge uses its own slot origin.
+  final String? slotName = anchor.parentElement?.getAttribute('slot');
+  if (slotName == null) {
+    return null;
+  }
+  final web.Element? pane = web.document.querySelector('flt-glass-pane');
+  final web.ShadowRoot? root = pane?.shadowRoot;
+  if (root == null) {
+    return null;
+  }
+  final web.NodeList slotElements = root.querySelectorAll('slot');
+  for (int i = 0; i < slotElements.length; i++) {
+    final web.Element? slotElement = slotElements.item(i) as web.Element?;
+    if (slotElement == null ||
+        slotElement.getAttribute('name') != slotName) {
+      continue;
+    }
+    // The flt-platform-view-slot wraps the <slot> element.
+    return slotElement.parentElement ?? slotElement;
+  }
+  return null;
 }
