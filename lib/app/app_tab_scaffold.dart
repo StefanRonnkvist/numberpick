@@ -116,11 +116,22 @@ AppBar buildPhoneAppBar({
 }
 
 /// Builds the tablet/desktop shared AppBar.
+///
+/// On the web build, the right end of the AppBar holds the Microsoft Store app
+/// badge that links to the store installer page.
 AppBar buildWideAppBar() {
   return AppBar(
     backgroundColor: const Color(0xFF1A1F29),
     foregroundColor: Colors.white,
     title: const Text('Number Pick'),
+    actions: kIsWeb
+        ? const [
+            Padding(
+              padding: EdgeInsets.only(right: 8),
+              child: MicrosoftStoreBadge(),
+            ),
+          ]
+        : null,
   );
 }
 
