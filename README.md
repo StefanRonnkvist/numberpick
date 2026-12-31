@@ -2,7 +2,7 @@
 
 Number Pick is an arithmetic practice game built around a drag-and-drop loop: solve an equation, find its result among the number tiles, and drag that tile onto the equation. Correct answers replace the problem, so you can keep practicing without restarting a round. Practice addition, subtraction, multiplication, division, or multi-operation expressions.
 
-Current app version: `0.1.94+95` (from `pubspec.yaml`, kept in step by `scripts/bump-version.ps1`).
+Current app version: `0.1.96+97` (from `pubspec.yaml`, kept in step by `scripts/bump-version.ps1`).
 
 App package ID: `com.stefanronnkvist.paid.numberpick` (Android `applicationId`).
 
@@ -53,7 +53,7 @@ The equation count is limited by available screen height, so fewer equations may
 
 ## Help, contact, and submissions
 
-The in-app **Help** section explains controls, practice settings, scores, sections, and support. Its text lives in `helpSections` in `lib/app/help_tab.dart`, following the same pattern as the privacy policy below. A **Privacy Policy** button sits in the AppBar on phones and in the side navigation rail on tablet and desktop. Tapping it opens a full-screen policy page (built from `privacyPolicySections` in `lib/app/privacy_policy_tab.dart`) without changing the selected tab. The page shows the app name, developer, app version, and "Date updated" (the build date). On the web build only, a Microsoft Store app badge (`MicrosoftStoreBadge` in `lib/app/store_page_link.dart`) appears at the end of the phone tab bar row and at the right end of the tablet/desktop top bar: a real `<a href="https://apps.microsoft.com/detail/9MZBPV125NR7" target="_self"><img src="https://get.microsoft.com/images/en-us%20dark.svg" width="200"/></a>` hyperlink that opens the store page in the same browser tab and never changes the selected tab. **Information** contains three tabs:
+The in-app **Help** section explains controls, practice settings, scores, sections, and support. Its text lives in `helpSections` in `lib/app/help_tab.dart`, following the same pattern as the privacy policy below. A **Privacy Policy** button sits in the AppBar on phones and in the side navigation rail on tablet and desktop. Tapping it opens a full-screen policy page (built from `privacyPolicySections` in `lib/app/privacy_policy_tab.dart`) without changing the selected tab. The page shows the app name, developer, app version, and "Date updated" (the build date). On the web build only, Microsoft Store and Google Play app badges (`StoreBadge` in `lib/app/store_page_link.dart`) appear at the end of the phone tab bar row and at the right end of the tablet/desktop top bar: real `<a href="..." target="_self"><img .../></a>` hyperlinks that open the Microsoft Store page (`https://apps.microsoft.com/detail/9MZBPV125NR7`) and the Google Play page (`https://play.google.com/store/apps/details?id=com.stefanronnkvist.paid.numberpick`) in the same browser tab and never change the selected tab. **Information** contains three tabs:
 
 - **Contact** sends the name, return email, and question you enter to `https://stefanronnkvist.com/contact.php`. The request also includes detected app version and build, package name, platform, screen orientation, and layout size category.
 - **Submissions** downloads `https://stefanronnkvist.com/submissions.csv` and displays only rows matching this app's package name.
@@ -75,9 +75,9 @@ lib/
     splash_screen.dart            startup animation
     app_metadata.dart             app name, developer, package fallback, appVersion, build date
     app_tab_scaffold.dart         shared AppBar, TabBar, NavigationRail, Privacy Policy action
-    store_page_link.dart          web-only Microsoft Store badge widget and link helper
-    open_store_page_web.dart      web-only HTML anchor/IMG badge creation and positioning
-    open_store_page_web_stub.dart non-web stub for the store badge
+    store_page_link.dart          web-only StoreBadge widget (Microsoft Store and Google Play) and link helper
+    open_store_page_web.dart      web-only HTML anchor/IMG store badge creation and positioning
+    open_store_page_web_stub.dart non-web stub for the store badges
     help_tab.dart                 Help content (helpSections) + HelpTab widget
     privacy_policy_tab.dart       policy content (privacyPolicySections) + full-screen page
   features/

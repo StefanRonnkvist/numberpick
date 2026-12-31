@@ -3,7 +3,14 @@ import 'package:flutter/widgets.dart';
 bool openStorePageOnWebImpl(String url) => false;
 
 /// Stub for non-web builds; there is no HTML anchor to configure.
-void initializeMicrosoftStoreBadgeElement(Object host) {}
+void initializeStoreBadgeElement(
+  Object host,
+  String url,
+  String imageUrl,
+  String alt,
+  double width,
+  double height,
+) {}
 
 /// Stub for non-web builds; there is no platform-view slot to move.
-void positionMicrosoftStoreBadgeElement(Offset globalOffset, Size size) {}
+void positionStoreBadgeElement(String url, Offset globalOffset, Size size) {}

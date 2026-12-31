@@ -16,36 +16,44 @@ bool openStorePageOnWeb(String url) {
   return openStorePageOnWebImpl(url);
 }
 
-/// The interactive Microsoft Store app badge, or a blank placeholder when not
-/// running on the web.
-Widget buildMicrosoftStoreBadge() {
-  if (!kIsWeb) {
-    return const SizedBox.shrink();
-  }
-  // The tag itself is the <a href target="_self"> anchor with the <img>
-  // inserted by onElementCreated, so clicks hit a real hyperlink.
-  return HtmlElementView.fromTagName(
-    tagName: 'a',
-    onElementCreated: (Object host) {
-      initializeMicrosoftStoreBadgeElement(host);
-    },
-  );
-}
-
-/// A web-only Microsoft Store app badge that keeps its HTML anchor aligned
-/// with its Flutter layout box.
+/// A web-only store badge that keeps its HTML anchor aligned with its Flutter
+/// layout box.
 ///
-/// Flutter's platform-view slot for this badge may keep its native position at
-/// the top-left of the view instead of following the tab bar layout, so the
-/// badge anchor's global offset is measured and applied on every frame.
-class MicrosoftStoreBadge extends StatefulWidget {
-  const MicrosoftStoreBadge({super.key});
+/// The badge is a real HTML `<a href target="_self"><img></a>` embedded as a
+/// platform view, so clicks hit an actual hyperlink instead of a Flutter
+/// gesture. Flutter's platform-view slot may keep its native position at the
+/// top-left of the view instead of following the app bar layout, so the badge
+/// anchor's global offset is measured and applied on every frame.
+class StoreBadge extends StatefulWidget {
+  const StoreBadge({
+    super.key,
+    required this.url,
+    required this.imageUrl,
+    required this.alt,
+    required this.width,
+    required this.height,
+  });
+
+  /// Store page the badge hyperlink opens.
+  final String url;
+
+  /// Badge artwork shown inside the hyperlink.
+  final String imageUrl;
+
+  /// Accessible text for the badge image.
+  final String alt;
+
+  /// Badge width in logical pixels.
+  final double width;
+
+  /// Badge height in logical pixels.
+  final double height;
 
   @override
-  State<MicrosoftStoreBadge> createState() => _MicrosoftStoreBadgeState();
+  State<StoreBadge> createState() => _StoreBadgeState();
 }
 
-class _MicrosoftStoreBadgeState extends State<MicrosoftStoreBadge>
+class _StoreBadgeState extends State<StoreBadge>
     with SingleTickerProviderStateMixin {
   final GlobalKey _boxKey = GlobalKey();
   Ticker? _ticker;
@@ -75,17 +83,34 @@ class _MicrosoftStoreBadgeState extends State<MicrosoftStoreBadge>
         ?.findRenderObject();
     if (renderObject is RenderBox && renderObject.hasSize) {
       final Offset globalOffset = renderObject.localToGlobal(Offset.zero);
-      positionMicrosoftStoreBadgeElement(globalOffset, renderObject.size);
+      positionStoreBadgeElement(widget.url, globalOffset, renderObject.size);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final Widget badge = kIsWeb
+        // The tag itself is the <a href target="_self"> anchor with the <img>
+        // inserted by onElementCreated, so clicks hit a real hyperlink.
+        ? HtmlElementView.fromTagName(
+            tagName: 'a',
+            onElementCreated: (Object host) {
+              initializeStoreBadgeElement(
+                host,
+                widget.url,
+                widget.imageUrl,
+                widget.alt,
+                widget.width,
+                widget.height,
+              );
+            },
+          )
+        : const SizedBox.shrink();
     return SizedBox(
       key: _boxKey,
-      width: 200,
-      height: 72,
-      child: buildMicrosoftStoreBadge(),
+      width: widget.width,
+      height: widget.height,
+      child: badge,
     );
   }
 }

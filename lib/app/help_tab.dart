@@ -55,6 +55,7 @@ const List<HelpSection> helpSections = <HelpSection>[
       'Information: Contact, Submissions, and Upload Data, each on its own tab. Upload Data is optional and never sends anything until you confirm.',
       'Privacy Policy: Opens as a full-screen page above the app from the button in the top bar on phones or the side rail on tablet and desktop. It does not change your current tab. The page shows the app version and the date it was updated.',
       'Microsoft Store badge (web version only): On the web build, a Microsoft Store download badge appears next to the tabs in the top tab bar on phones, and at the right end of the top bar on tablet and desktop. It is a normal hyperlink that opens the Microsoft Store page for Number Pick in the same browser tab; it does not change the selected tab.',
+      'Google Play badge (web version only): On the web build, a Google Play badge appears beside the Microsoft Store badge in the same places. It is a normal hyperlink that opens the Google Play store page for Number Pick in the same browser tab; it does not change the selected tab.',
     ],
   ),
   HelpSection(
@@ -64,7 +65,7 @@ const List<HelpSection> helpSections = <HelpSection>[
       'Submissions downloads the public submissions CSV from stefanronnkvist.com and shows only the entries whose package matches this app. No data is sent.',
       'Upload Data builds a CSV copy of this device\'s saved scores and practice settings, with the app name, package name, developer, and version, and posts it to stefanronnkvist.com/appdata.php (listed publicly at appdata.csv) only after you choose Upload and confirm. Every saved-data row includes the package name.',
       'Gameplay works offline. At startup the app makes one non-blocking report to stefanronnkvist.com/appdata.php with only the app name, package name, developer name, and build date. Contact, Submissions, and Upload Data need an internet connection.',
-      'The web build loads the Microsoft Store badge image from get.microsoft.com when you open the app; nothing is sent there.',
+      'The web build loads the Microsoft Store and Google Play badge images from get.microsoft.com and play.google.com when you open the app; nothing is sent there.',
     ],
   ),
 ];

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:numberpick/app/app_metadata.dart';
+import 'package:numberpick/app/app_tab_scaffold.dart';
 import 'package:numberpick/features/game/game_page.dart';
 import 'package:numberpick/app/privacy_policy_tab.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -92,6 +93,15 @@ void main() {
     await _settle(tester);
     expect(find.byType(PrivacyPolicyTab), findsNothing);
     expect(find.text('Welcome to Number Pick'), findsOneWidget);
+  });
+
+  test('store badge links point at the store pages', () {
+    expect(microsoftStoreUrl, 'https://apps.microsoft.com/detail/9MZBPV125NR7');
+    expect(
+      googlePlayStoreUrl,
+      'https://play.google.com/store/apps/details?id=$appPackageName',
+    );
+    expect(googlePlayStoreUrl, contains('id=com.stefanronnkvist.paid.numberpick'));
   });
 
   test('appVersion matches pubspec.yaml', () {
